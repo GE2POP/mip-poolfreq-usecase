@@ -1,6 +1,7 @@
 
 ### [tmp] To-do:
 - mettre qqch à la place de [the paper reference]
+- ajouter les cmdes pour dl les fastq d'entrée
 - refaire tourner RM sans sous-dossier SVEVO_BED_MIPS
 - refaire tourner VC avec des noms de sous-dossier simplifiés dans VARIANT_CALLING_SUBFOLDER (genre COMPONENTS et MIXTURES)
 - refaire tourner VF sans sous-dossier SVEVO_BED_MIPS_4COMPONENTS_FILTERED (ou alors juste "COMPONENTS" comme nom ?)
@@ -40,22 +41,22 @@ To get [GeCKO](https://github.com/GE2POP/GeCKO) (v1.2.0) and [mip-poolfreq](http
 ``` bash
 mkdir SCRIPTS && cd SCRIPTS
 git clone git@github.com:GE2POP/mip-poolfreq.git
-GF_SCRIPTS=$(realpath "mip-poolfreq/scripts/genotypeFreqEstimation/scripts")
-AF_SCRIPTS=$(realpath "mip-poolfreq/scripts/alleleFreqEstimation")
+GF_SCRIPTS=$(realpath "mip-poolfreq/Gfreq/scripts")
+AF_SCRIPTS=$(realpath "mip-poolfreq/Afreq/scripts")
 git clone git@github.com:GE2POP/GeCKO.git
 GECKO_PATH=$(realpath "GeCKO")
 chmod 755 "${GECKO_PATH}/runGeCKO.sh"
 cd ..
 ```
 
-GeCKO workflows require **Snakemake v7.32.4** and **Singularity** (tested with v3.11.4).  
-Additional steps in this analysis also make use of **Bcftools** (tested with v1.20) and **R** (tested with v4.4.1).  
+GeCKO workflows require **Snakemake v7** (tested with v7.32.4) and **Singularity** (tested with v3.11.4).  
+Additional steps in the following analysis also make use of **Bcftools** (tested with v1.20) and **R** (tested with v4.4.1).  
 
 The config and cluster profiles files used to run GeCKO workflows are available in [INFO_FILES/GECKO](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/INFO_FILES/GECKO).
 
 
 ### Folder organization
-The following directory structure will be used to organize intermediate and final outputs:
+The following directory structure can be used to organize intermediate and final outputs:
 ``` bash
 mkdir -p RESULTS/{GeCKO,ALLELIC_FREQUENCIES/{COMPONENTS,MIXTURES}}
 GECKO_OUTPUTS=$(realpath "RESULTS/GeCKO")
@@ -117,6 +118,7 @@ ${AF_SCRIPTS}/compute_allelic_freqs.sh ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1
 The SNP read depth and allele frequency files for the components and mixtures are available in the [ALLELE_FREQS folder](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/ALLELE_FREQS).
 
 ### Evaluation of genotype frequency accuracy and comparison with expected values
+For a complete description of the scripts, required inputs, and expected outputs, please refer to [mip-poolfreq Gfreq README](https://github.com/GE2POP/mip-poolfreq/tree/main/Gfreq).
 
 #### Set variables
 ``` bash
@@ -138,7 +140,7 @@ depth_files_list=$(realpath "ALLELE_FREQS/depth_files.list")
 ``` bash
 out_dir=$(realpath "ALLELE_FREQS/plot_depth_per_marker")
 mkdir -p "${out_dir}"
-Rscript "${gf_scripts}/plot_depth_per_marker.R" \
+Rscript "${GF_SCRIPTS}/plot_depth_per_marker.R" \
   -d "$depth_files_list" \
   -l "$min_depth" \
   -o "$out_dir"
@@ -147,7 +149,7 @@ Rscript "${gf_scripts}/plot_depth_per_marker.R" \
 #### Estimate genotype frequencies
 ``` bash
 output_file=$(realpath "GENOTYPE_FREQS/genotype_frequencies.tsv")
-Rscript "${gf_scripts}/estimate_genotype_frequencies.R" \
+Rscript "${GF_SCRIPTS}/estimate_genotype_frequencies.R" \
   -v "$vcf" \
   -a "$allele_freqs_mix" \
   -d "$depths_mix" \
@@ -160,7 +162,7 @@ Rscript "${gf_scripts}/estimate_genotype_frequencies.R" \
 ``` bash
 out_dir=$(realpath "GENOTYPE_FREQS/compare_with_expected_frequencies")
 mkdir -p "$out_dir"
-Rscript "${gf_scripts}/evaluate_frequency_accuracy.R" \
+Rscript "${GF_SCRIPTS}/evaluate_frequency_accuracy.R" \
   -v "$vcf" \
   --allele_freqs_mix "$allele_freqs_mix" \
   --depths_mix "$depths_mix" \
@@ -178,7 +180,7 @@ Rscript "${gf_scripts}/evaluate_frequency_accuracy.R" \
 ``` bash
 out_dir=$(realpath "ALLELE_FREQS/plot_MAF_hist")
 mkdir -p "$out_dir"
-Rscript "${gf_scripts}/plot_MAF_hist.R" \
+Rscript "${GF_SCRIPTS}/plot_MAF_hist.R" \
   -v "$vcf" \
   -l "$libs" \
   -o "$out_dir"
