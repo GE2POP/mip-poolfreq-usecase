@@ -1,15 +1,31 @@
 
 ### [tmp] To-do:
-- refaire tourner le mapping sans sous-dossier SVEVO_BED_MIPS
-- fichiers config : enlever les commentaires (paramètres non utilisés)
+- refaire tourner RM sans sous-dossier SVEVO_BED_MIPS
+- refaire tourner VC avec des noms de sous-dossier simplifiés dans VARIANT_CALLING_SUBFOLDER (genre COMPONENTS et MIXTURES)
+- refaire tourner VF sans sous-dossier SVEVO_BED_MIPS_4COMPONENTS_FILTERED (ou alors juste "COMPONENTS" comme nom ?)
+- fichiers config : enlever les commentaires (paramètres non utilisés) + simplifier les chemins en dur 
 - màj fichier config GeCKO DC avec un nom de DEMULT_DIR qui correspond à ce qu'on va partager comme raw_data
 - quand raw_data dispo se mettre à la place d'un utilisateur et check que tout tourne et donne les mêmes résultats
 
+A discuter :
+- j'ai renommé le fichier targeted_SNPs.list en retrieved_targeted_SNPs.list, mais je ne sais plus à quoi il sert, est-ce que c'est nécessaire de le garder ?
+- j'ai préféré mettre les fichiers intermédiaires (créés à la main hors de GeCKO) variant_calling_converted_targeted.vcf et retrieved_targeted_SNPs.list dans le dossier de sortie GeCKO (VARIANT_CALLING/SVEVO_BED_MIPS_4COMPONENTS/GENOTYPE_GVCFS) à côté de la sortie de GeCKO, plutôt que dans un dossier GENOTYPING_MATRIX parce que ça ne correspond pas au vcf final donc ça portait à confusion je trouve >> si on fait comme ça il faut màj le champ VCF_FILE du config VF avec le bon chemin
+- idem pour variant_calling_converted_targeted_filtered.vcf (le vcf final des mixtures) que j'ai préféré mettre dans VARIANT_CALLING/SVEVO_BED_MIPS_27MIXTURES/GENOTYPE_GVCFS plutôt que dans RESULTS/ALLELIC_FREQUENCIES
+- j'ai renommé targeted_filtered_SNPs.list (la liste finale des SNPs de la genotyping matrix) en validated_SNPs.list
+- j'ai renommé variant_calling_converted_targeted_filtered.vcf (vcf des mixtures après extraction des validated) en variant_calling_converted_targeted.vcf
+- j'ai enlevé _targeted_filtered des noms des fichiers de depths et all_freqs pour ne garder que mixtures et components
+- j'ai enlevé les nombres (4 et 27) des noms des fichiers de config VC et VF pour ne garder que mixtures et components
 ---
+
+This repository provides the data and configuration files used in the use case presented in [the paper reference].  
+Executing the following commands will reproduce the results reported in the paper.
+
+### Dependencies, input and config files
 
 To clone this repo:
 ``` bash
 git clone git@github.com:GE2POP/mip-poolfreq-usecase.git
+USECASE_DATA=$(realpath "mip-poolfreq-usecase")
 ```
 
 To download raw sequences:
@@ -17,48 +33,157 @@ To download raw sequences:
 ...
 ```
 
-## Commands used to obtain the results presented in the paper
+---
 
-Get GeCKO and mip-poolfreq dependencies:
+To get [GeCKO](https://github.com/GE2POP/GeCKO) (v1.2.0) and [mip-poolfreq](https://github.com/GE2POP/mip-poolfreq) dependencies:
 ``` bash
 mkdir SCRIPTS && cd SCRIPTS
 git clone git@github.com:GE2POP/mip-poolfreq.git
-gf_scripts=$(realpath "mip-poolfreq/scripts/genotypeFreqEstimation/scripts")
-af_scripts=$(realpath "mip-poolfreq/scripts/alleleFreqEstimation")
+GF_SCRIPTS=$(realpath "mip-poolfreq/scripts/genotypeFreqEstimation/scripts")
+AF_SCRIPTS=$(realpath "mip-poolfreq/scripts/alleleFreqEstimation")
 git clone git@github.com:GE2POP/GeCKO.git
-gecko_path=$(realpath GeCKO)
-chmod 755 "${gecko_path}/runGeCKO.sh"
+GECKO_PATH=$(realpath "GeCKO")
+chmod 755 "${GECKO_PATH}/runGeCKO.sh"
 cd ..
 ```
 
-### Preamble
-GeKCO workflows require snakemake v7.32.4 and singularity.  
-The config and cluster profiles files used to run the workflows are available in INFO_FILES/GECKO.
+GeCKO workflows require **Snakemake v7.32.4** and **Singularity** (tested with v3.11.4).  
+Additional steps in this analysis also make use of **Bcftools** (tested with v1.20) and **R** (tested with v4.4.1).  
+
+The config and cluster profiles files used to run GeCKO workflows are available in [INFO_FILES/GECKO](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/INFO_FILES/GECKO).
+
+
+### Folder organization
+The following directory structure will be used to organize intermediate and final outputs:
+``` bash
+mkdir -p RESULTS/{GeCKO,ALLELIC_FREQUENCIES/{COMPONENTS,MIXTURES}}
+GECKO_OUTPUTS=$(realpath "RESULTS/GeCKO")
+AF_COMPONENTS=$(realpath "RESULTS/ALLELIC_FREQUENCIES/COMPONENTS")
+AF_MIXTURES=$(realpath "RESULTS/ALLELIC_FREQUENCIES/MIXTURES")
+```
 
 ### Data cleaning and read mapping 
-The adapter file used for the trimming step (DC workflow) is available in INFO_FILES/EXPERIMENT.  
-The reference genome used to map the reads (RM workflow) is available at [https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_900231445.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_900231445.1/)  
-The bed file used for the remapping step (RM workflow) is available in INFO_FILES/MIPS.
+The adapter file used for the trimming step (DC workflow) is available in [INFO_FILES/EXPERIMENT](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/INFO_FILES/EXPERIMENT).  
+The Svevo reference genome used for read mapping (RM workflow) was downloaded from [NCBI](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_900231445.1/).  
+The bed file used for the remapping step (RM workflow) is available in [INFO_FILES/MIPS](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/INFO_FILES/MIPS).
 
 ``` bash
-${gecko_path}/runGeCKO.sh --workflow DataCleaning --config-file CONFIG/config_DataCleaning.yml --cluster-profile CONFIG/DC_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
-${gecko_path}/runGeCKO.sh --workflow ReadMapping --config-file CONFIG/config_ReadMapping.yml --cluster-profile CONFIG/RM_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
+cd "$GECKO_OUTPUTS"
+${GECKO_PATH}/runGeCKO.sh --workflow DataCleaning --config-file CONFIG/config_DataCleaning.yml --cluster-profile CONFIG/DC_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
+${GECKO_PATH}/runGeCKO.sh --workflow ReadMapping --config-file CONFIG/config_ReadMapping.yml --cluster-profile CONFIG/RM_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
 ```
 
 ### Genotyping matrix construction
 
 ``` bash
+# Variant calling among the 4 components only
+cd "$GECKO_OUTPUTS"
 head -n 4 WORKFLOWS_OUTPUTS/READ_MAPPING/SVEVO_BED_MIPS/subbams_list.txt > WORKFLOWS_OUTPUTS/READ_MAPPING/SVEVO_BED_MIPS/subbams_list_4components.txt
-${gecko_path}/runGeCKO.sh --workflow VariantCalling --config-file CONFIG/config_VariantCalling_4components.yml --cluster-profile CONFIG/VC_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
+${GECKO_PATH}/runGeCKO.sh --workflow VariantCalling --config-file CONFIG/config_VariantCalling_components.yml --cluster-profile CONFIG/VC_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
 
-cd ${GENOTYPING_MATRIX}
-bcftools view -R ${GENOTYPING_MATRIX}/mips_snp.list ${GECKO_OUTPUTS}/WORKFLOWS_OUTPUTS/VARIANT_CALLING/SVEVO_BED_MIPS_4COMPONENTS/GENOTYPE_GVCFS/variant_calling_converted.vcf.gz -o variant_calling_converted_targeted.vcf
-grep "^chr" variant_calling_converted_targeted.vcf | cut -f1,2 > targeted_SNPs.list
-${gecko_path}/runGeCKO.sh --workflow VcfFiltering --config-file CONFIG/config_VcfFiltering_4components.yml --cluster-profile CONFIG/VF_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
+# Filtering Variant Calling output to extract MIP-targeted SNPs only
+VC_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VARIANT_CALLING/SVEVO_BED_MIPS_4COMPONENTS/GENOTYPE_GVCFS"
+bcftools view -R ${USECASE_DATA}/INFO_FILES/MIPS/mips_snp.list ${VC_COMP_OUTPUT_DIR}/variant_calling_converted.vcf.gz -o ${VC_COMP_OUTPUT_DIR}/variant_calling_converted_targeted.vcf
+grep "^chr" ${VC_COMP_OUTPUT_DIR}/variant_calling_converted_targeted.vcf | cut -f1,2 > ${VC_COMP_OUTPUT_DIR}/retrieved_targeted_SNPs.list # à quoi sert ce fichier ?
+
+# Quality filtering of the retained MIP-targeted SNPs
+${GECKO_PATH}/runGeCKO.sh --workflow VcfFiltering --config-file CONFIG/config_VcfFiltering_components.yml --cluster-profile CONFIG/VF_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
 ```
+The final genotyping matrix (VCF file) produced by the VcfFiltering step is available in the [GENOTYPING_MATRIX folder](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/GENOTYPING_MATRIX).
 
-### Allele frequency estimation
-*Requires bcftools*
+### Allele frequency estimation in mixtures
+
+``` bash
+# Variant calling among the mixtures
+cd "$GECKO_OUTPUTS"
+tail -n +5 WORKFLOWS_OUTPUTS/READ_MAPPING/SVEVO_BED_MIPS/subbams_list.txt > WORKFLOWS_OUTPUTS/READ_MAPPING/SVEVO_BED_MIPS/subbams_list_27mixtures.txt
+${GECKO_PATH}/runGeCKO.sh --workflow VariantCalling --config-file CONFIG/config_VariantCalling_mixtures.yml --cluster-profile CONFIG/VC_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
+
+# Filtering Variant Calling output to extract validated SNPs only
+VF_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VCF_FILTERING/SVEVO_BED_MIPS_4COMPONENTS_FILTERED"
+grep "^chr" ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf | cut -f1,2 > ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list
+VC_MIX_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VARIANT_CALLING/SVEVO_BED_MIPS_27MIXTURES/GENOTYPE_GVCFS"
+bcftools view -R ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list ${VC_MIX_OUTPUT_DIR}/variant_calling_converted.vcf.gz -o ${VC_MIX_OUTPUT_DIR}/variant_calling_converted_targeted.vcf
+
+# Compute mixtures' SNP read depths and allele frequencies
+cd ${AF_MIXTURES}
+${AF_SCRIPTS}/compute_allelic_freqs.sh ${VC_MIX_OUTPUT_DIR}/variant_calling_converted_targeted.vcf mixtures
+
+# Compute components' SNP read depths and allele frequencies
+cd ${AF_COMPONENTS}
+${AF_SCRIPTS}/compute_allelic_freqs.sh ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf components
+```
+The SNP read depth and allele frequency files for the components and mixtures are available in the [ALLELE_FREQS folder](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/ALLELE_FREQS).
 
 ### Evaluation of genotype frequency accuracy and comparison with expected values
-*Requires R*
+
+#### Set variables
+``` bash
+cd "$USECASE_DATA"
+vcf=$(realpath "GENOTYPING_MATRIX/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf")
+allele_freqs_mix=$(realpath "ALLELE_FREQS/ref_allelic_freqs_mixtures_targeted_filtered.tsv")
+depths_mix=$(realpath "ALLELE_FREQS/total_depths_mixtures_targeted_filtered.tsv")
+libs=$(realpath "INFO_FILES/EXPERIMENT/corresp_comp_genotypes_libnames.tsv")
+allele_freqs_comp=$(realpath "ALLELE_FREQS/ref_allelic_freqs_components_targeted_filtered.tsv")
+exp_freqs_mix=$(realpath "INFO_FILES/EXPERIMENT/expected_geno_freqs_mixtures.tsv")
+depths_comp=$(realpath "ALLELE_FREQS/total_depths_components_targeted_filtered.tsv")
+exp_freqs_comp=$(realpath "INFO_FILES/EXPERIMENT/expected_geno_freqs_components.tsv")
+min_depth=40
+subsampling_step=30
+depth_files_list=$(realpath "ALLELE_FREQS/depth_files.list")
+```
+
+#### Plot depth per marker
+``` bash
+out_dir=$(realpath "ALLELE_FREQS/plot_depth_per_marker")
+mkdir -p "${out_dir}"
+Rscript "${gf_scripts}/plot_depth_per_marker.R" \
+  -d "$depth_files_list" \
+  -l "$min_depth" \
+  -o "$out_dir"
+```
+
+#### Estimate genotype frequencies
+``` bash
+output_file=$(realpath "GENOTYPE_FREQS/genotype_frequencies.tsv")
+Rscript "${gf_scripts}/estimate_genotype_frequencies.R" \
+  -v "$vcf" \
+  -a "$allele_freqs_mix" \
+  -d "$depths_mix" \
+  -t "$min_depth" \
+  -l "$libs" \
+  -o "$output_file"
+```
+
+#### Compare estimated freqs with expected freqs
+``` bash
+out_dir=$(realpath "GENOTYPE_FREQS/compare_with_expected_frequencies")
+mkdir -p "$out_dir"
+Rscript "${gf_scripts}/evaluate_frequency_accuracy.R" \
+  -v "$vcf" \
+  --allele_freqs_mix "$allele_freqs_mix" \
+  --depths_mix "$depths_mix" \
+  --exp_freqs_mix "$exp_freqs_mix" \
+  -t "$min_depth" \
+  --allele_freqs_comp "$allele_freqs_comp" \
+  --depths_comp "$depths_comp" \
+  --exp_freqs_comp "$exp_freqs_comp" \
+  -l "$libs" \
+  -s "$subsampling_step" \
+  -o "$out_dir"
+```
+
+#### Compute MAF values
+``` bash
+out_dir=$(realpath "ALLELE_FREQS/plot_MAF_hist")
+mkdir -p "$out_dir"
+Rscript "${gf_scripts}/plot_MAF_hist.R" \
+  -v "$vcf" \
+  -l "$libs" \
+  -o "$out_dir"
+```
+
+
+
+
+
