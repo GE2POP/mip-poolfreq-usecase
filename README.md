@@ -7,6 +7,7 @@
 - refaire tourner VF sans sous-dossier SVEVO_BED_MIPS_4COMPONENTS_FILTERED (ou alors juste "COMPONENTS" comme nom ?)
 - fichiers config : enlever les commentaires (paramètres non utilisés) + simplifier les chemins en dur 
 - màj fichier config GeCKO DC avec un nom de DEMULT_DIR qui correspond à ce qu'on va partager comme raw_data
+- ajouter après chaque appel de script R que les fichiers de sortie sont dispo dans ... (mettre le chemin du dossier)
 - quand raw_data dispo se mettre à la place d'un utilisateur et check que tout tourne et donne les mêmes résultats
 
 A discuter :
@@ -17,6 +18,7 @@ A discuter :
 - j'ai renommé variant_calling_converted_targeted_filtered.vcf (vcf des mixtures après extraction des validated) en variant_calling_converted_targeted.vcf
 - j'ai enlevé _targeted_filtered des noms des fichiers de depths et all_freqs pour ne garder que mixtures et components
 - j'ai enlevé les nombres (4 et 27) des noms des fichiers de config VC et VF pour ne garder que mixtures et components
+- où on met les sorties de plot_depth_per_marker.R et plot_MAF_hist.R > dans ALLELE_FREQS ou GENOTYPE_FREQS ?
 ---
 
 This repository provides the data and configuration files used in the use case presented in [the paper reference].  
@@ -58,10 +60,11 @@ The config and cluster profiles files used to run GeCKO workflows are available 
 ### Folder organization
 The following directory structure can be used to organize intermediate and final outputs:
 ``` bash
-mkdir -p RESULTS/{GeCKO,ALLELIC_FREQUENCIES/{COMPONENTS,MIXTURES}}
+mkdir -p RESULTS/{GeCKO,ALLELE_FREQS/{COMPONENTS,MIXTURES},GENOTYPE_FREQS}
 GECKO_OUTPUTS=$(realpath "RESULTS/GeCKO")
-AF_COMPONENTS=$(realpath "RESULTS/ALLELIC_FREQUENCIES/COMPONENTS")
-AF_MIXTURES=$(realpath "RESULTS/ALLELIC_FREQUENCIES/MIXTURES")
+AF_COMPONENTS=$(realpath "RESULTS/ALLELE_FREQS/COMPONENTS")
+AF_MIXTURES=$(realpath "RESULTS/ALLELE_FREQS/MIXTURES")
+GF_MIXTURES=$(realpath "RESULTS/GENOTYPE_FREQS")
 ```
 
 ### Data cleaning and read mapping 
@@ -138,7 +141,7 @@ depth_files_list=$(realpath "ALLELE_FREQS/depth_files.list")
 
 #### Plot depth per marker
 ``` bash
-out_dir=$(realpath "ALLELE_FREQS/plot_depth_per_marker")
+out_dir=$(realpath "${AF_MIXTURES}/plot_depth_per_marker")
 mkdir -p "${out_dir}"
 Rscript "${GF_SCRIPTS}/plot_depth_per_marker.R" \
   -d "$depth_files_list" \
@@ -148,7 +151,7 @@ Rscript "${GF_SCRIPTS}/plot_depth_per_marker.R" \
 
 #### Estimate genotype frequencies
 ``` bash
-output_file=$(realpath "GENOTYPE_FREQS/genotype_frequencies.tsv")
+output_file=$(realpath "${GF_MIXTURES}/genotype_frequencies.tsv")
 Rscript "${GF_SCRIPTS}/estimate_genotype_frequencies.R" \
   -v "$vcf" \
   -a "$allele_freqs_mix" \
@@ -160,7 +163,7 @@ Rscript "${GF_SCRIPTS}/estimate_genotype_frequencies.R" \
 
 #### Compare estimated freqs with expected freqs
 ``` bash
-out_dir=$(realpath "GENOTYPE_FREQS/compare_with_expected_frequencies")
+out_dir=$(realpath "${GF_MIXTURES}/evaluate_frequency_accuracy")
 mkdir -p "$out_dir"
 Rscript "${GF_SCRIPTS}/evaluate_frequency_accuracy.R" \
   -v "$vcf" \
@@ -178,7 +181,7 @@ Rscript "${GF_SCRIPTS}/evaluate_frequency_accuracy.R" \
 
 #### Compute MAF values
 ``` bash
-out_dir=$(realpath "ALLELE_FREQS/plot_MAF_hist")
+out_dir=$(realpath "${AF_MIXTURES}/plot_MAF_hist")
 mkdir -p "$out_dir"
 Rscript "${GF_SCRIPTS}/plot_MAF_hist.R" \
   -v "$vcf" \
