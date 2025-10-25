@@ -1,0 +1,5 @@
+Component	bias_30_SNPs	30_SNPs_significance_group	bias_60_SNPs	60_SNPs_significance_group	bias_90_SNPs	90_SNPs_significance_group	bias_120_SNPs	120_SNPs_significance_group	bias_150_SNPs	150_SNPs_significance_group	bias_173_SNPs	173_SNPs_significance_group
+EL4X_199	-4e-04	c	-0.0158	b	5e-04	b	-0.0046	c	-0.0056	c	-0.0064	c
+EL4X_35	0.054	a	0.0537	a	0.037	a	0.0348	a	0.0387	a	0.0396	a
+EL4X_482	0.0249	b	5e-04	b	0.0084	b	0.0148	b	0.0137	b	0.0103	b
+GQ4X_83	-0.0214	d	-0.0133	b	-0.0164	c	-0.0168	c	-0.0176	c	-0.0145	c
