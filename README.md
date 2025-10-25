@@ -1,5 +1,6 @@
 
 ### [tmp] To-do:
+- mettre qqch à la place de [the paper reference]
 - refaire tourner RM sans sous-dossier SVEVO_BED_MIPS
 - refaire tourner VC avec des noms de sous-dossier simplifiés dans VARIANT_CALLING_SUBFOLDER (genre COMPONENTS et MIXTURES)
 - refaire tourner VF sans sous-dossier SVEVO_BED_MIPS_4COMPONENTS_FILTERED (ou alors juste "COMPONENTS" comme nom ?)
