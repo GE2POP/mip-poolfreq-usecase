@@ -149,18 +149,6 @@ Rscript "${GF_SCRIPTS}/plot_depth_per_marker.R" \
   -o "$out_dir"
 ```
 
-#### Estimate genotype frequencies
-``` bash
-output_file=$(realpath "${GF_MIXTURES}/genotype_frequencies.tsv")
-Rscript "${GF_SCRIPTS}/estimate_genotype_frequencies.R" \
-  -v "$vcf" \
-  -a "$allele_freqs_mix" \
-  -d "$depths_mix" \
-  -t "$min_depth" \
-  -l "$libs" \
-  -o "$output_file"
-```
-
 #### Compare estimated freqs with expected freqs
 ``` bash
 out_dir=$(realpath "${GF_MIXTURES}/evaluate_frequency_accuracy")
