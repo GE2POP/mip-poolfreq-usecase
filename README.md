@@ -122,7 +122,7 @@ ${AF_SCRIPTS}/compute_allelic_freqs.sh ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1
 The SNP read depth and allele frequency files for the components and mixtures are available in the [ALLELE_FREQS folder](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/ALLELE_FREQS).
 
 ### Evaluation of genotype frequency accuracy and comparison with expected values
-For a complete description of the scripts, required inputs, and expected outputs, please refer to [mip-poolfreq Gfreq README](https://github.com/GE2POP/mip-poolfreq/tree/main/Gfreq).
+For a complete description of the scripts, required inputs, and expected outputs, please refer to the [mip-poolfreq Gfreq documentation](https://github.com/GE2POP/mip-poolfreq/tree/main/Gfreq).
 
 #### Set variables
 ``` bash
