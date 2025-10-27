@@ -1,5 +1,6 @@
 
 ### [tmp] To-do:
+- ajouter une section au début qui décrit où sont les sorties principales dans l'arborescence (matrice génotypage, allfreq, depths, genofreq, comparaisons...)
 - mettre qqch à la place de [the paper reference]
 - ajouter les cmdes pour dl les fastq d'entrée
 - refaire tourner RM sans sous-dossier SVEVO_BED_MIPS
