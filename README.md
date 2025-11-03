@@ -3,29 +3,31 @@
 - ajouter une section au début qui décrit où sont les sorties principales dans l'arborescence (matrice génotypage, allfreq, depths, genofreq, comparaisons...)
 - mettre qqch à la place de [the paper reference]
 - ajouter les cmdes pour dl les fastq d'entrée
-- refaire tourner RM sans sous-dossier SVEVO_BED_MIPS
-- refaire tourner VC avec des noms de sous-dossier simplifiés dans VARIANT_CALLING_SUBFOLDER (genre COMPONENTS et MIXTURES)
-- refaire tourner VF sans sous-dossier SVEVO_BED_MIPS_4COMPONENTS_FILTERED (ou alors juste "COMPONENTS" comme nom ?)
-- fichiers config : enlever les commentaires (paramètres non utilisés) + simplifier les chemins en dur 
-- màj fichier config GeCKO DC avec un nom de DEMULT_DIR qui correspond à ce qu'on va partager comme raw_data
+- refaire tourner RM sans sous-dossier SVEVO_BED_MIPS >> OK
+- refaire tourner VC avec des noms de sous-dossier simplifiés dans VARIANT_CALLING_SUBFOLDER (genre COMPONENTS et MIXTURES) >> OK
+- refaire tourner VF sans sous-dossier SVEVO_BED_MIPS_4COMPONENTS_FILTERED (ou alors juste "COMPONENTS" comme nom ?) >> OK
+- fichiers config : enlever les commentaires (paramètres non utilisés)  + simplifier les chemins en dur >> OK
+- màj fichier config GeCKO DC avec un nom de DEMULT_DIR qui correspond à ce qu'on va partager comme raw_data  >> MIP_POOLFREQ_USECASE_RAW_DATA
 - ajouter après chaque appel de script R que les fichiers de sortie sont dispo dans ... (mettre le chemin du dossier)
 - quand raw_data dispo se mettre à la place d'un utilisateur et check que tout tourne et donne les mêmes résultats
 
 A discuter :
-- j'ai renommé le fichier targeted_SNPs.list en retrieved_targeted_SNPs.list, mais je ne sais plus à quoi il sert, est-ce que c'est nécessaire de le garder ?
-- j'ai préféré mettre les fichiers intermédiaires (créés à la main hors de GeCKO) variant_calling_converted_targeted.vcf et retrieved_targeted_SNPs.list dans le dossier de sortie GeCKO (VARIANT_CALLING/SVEVO_BED_MIPS_4COMPONENTS/GENOTYPE_GVCFS) à côté de la sortie de GeCKO, plutôt que dans un dossier GENOTYPING_MATRIX parce que ça ne correspond pas au vcf final donc ça portait à confusion je trouve >> si on fait comme ça il faut màj le champ VCF_FILE du config VF avec le bon chemin
-- idem pour variant_calling_converted_targeted_filtered.vcf (le vcf final des mixtures) que j'ai préféré mettre dans VARIANT_CALLING/SVEVO_BED_MIPS_27MIXTURES/GENOTYPE_GVCFS plutôt que dans RESULTS/ALLELIC_FREQUENCIES
-- j'ai renommé targeted_filtered_SNPs.list (la liste finale des SNPs de la genotyping matrix) en validated_SNPs.list
-- j'ai renommé variant_calling_converted_targeted_filtered.vcf (vcf des mixtures après extraction des validated) en variant_calling_converted_targeted.vcf
-- j'ai enlevé _targeted_filtered des noms des fichiers de depths et all_freqs pour ne garder que mixtures et components
-- j'ai enlevé les nombres (4 et 27) des noms des fichiers de config VC et VF pour ne garder que mixtures et components
+- j'ai renommé le fichier targeted_SNPs.list en retrieved_targeted_SNPs.list, mais je ne sais plus à quoi il sert, est-ce que c'est nécessaire de le garder  >> c'était juste pour info, on peut le supprimer si c'est pas utile
+- j'ai préféré mettre les fichiers intermédiaires (créés à la main hors de GeCKO) variant_calling_converted_targeted.vcf et retrieved_targeted_SNPs.list dans le dossier de sortie GeCKO (VARIANT_CALLING/SVEVO_BED_MIPS_4COMPONENTS/GENOTYPE_GVCFS) à côté de la sortie de GeCKO, plutôt que dans un dossier GENOTYPING_MATRIX parce que ça ne correspond pas au vcf final donc ça portait à confusion je trouve >> si on fait comme ça il faut màj le champ VCF_FILE du config VF avec le bon chemin >> OK
+- idem pour variant_calling_converted_targeted_filtered.vcf (le vcf final des mixtures) que j'ai préféré mettre dans VARIANT_CALLING/SVEVO_BED_MIPS_27MIXTURES/GENOTYPE_GVCFS plutôt que dans RESULTS/ALLELIC_FREQUENCIES >> OK
+- j'ai renommé targeted_filtered_SNPs.list (la liste finale des SNPs de la genotyping matrix) en validated_SNPs.list >> OK
+- j'ai renommé variant_calling_converted_targeted_filtered.vcf (vcf des mixtures après extraction des validated) en variant_calling_converted_targeted.vcf >> Est-ce qu'il ne  faudrait pas mettre plutot "validated_SNPs" pour reprendre qu'on comprenne que c'est la liste de la matrice de génotypage issue de Targeted + filtered ?
+- j'ai enlevé _targeted_filtered des noms des fichiers de depths et all_freqs pour ne garder que mixtures et components >> OK
+- j'ai enlevé les nombres (4 et 27) des noms des fichiers de config VC et VF pour ne garder que mixtures et components >> OK
 - où on met les sorties de plot_depth_per_marker.R et plot_MAF_hist.R > dans ALLELE_FREQS ou GENOTYPE_FREQS ?
 
 Morgane: 
 - Est-ce qu'il ne faudrait pas mettre ces deux lignes ne sont pas dans la partie "Genotyping matrix construction"
   VF_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VCF_FILTERING/SVEVO_BED_MIPS_4COMPONENTS_FILTERED"
   grep "^chr" ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf | cut -f1,2 > ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list
-
+- est-ce qu'il faut laisser 4 et 27 sur les noms des subbams.list ? (je les aurait enlever pour être raccord avec le nom des config mais en meme temps c'est bien de laisser 27 mixtures pour comprendre que c'est pas 31)
+- il faudrait rajouter: list of targeted SNPs ( mips_snp.list) used for the filtering step (VF workflow) is available in [INFO_FILES/MIPS](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/INFO_FILES/MIPS) + maj commande bcftools view -R
+- dans le config_VF il est noté que le vcf doit être au format .vcf.gz mais j'ai l'impression que ça marche avec le format .vcf 
 ---
 
 This repository provides the data and configuration files used in the use case presented in [the paper reference].  
@@ -90,12 +92,12 @@ ${GECKO_PATH}/runGeCKO.sh --workflow ReadMapping --config-file CONFIG/config_Rea
 ``` bash
 # Variant calling among the 4 components only
 cd "$GECKO_OUTPUTS"
-head -n 4 WORKFLOWS_OUTPUTS/READ_MAPPING/SVEVO_BED_MIPS/subbams_list.txt > WORKFLOWS_OUTPUTS/READ_MAPPING/SVEVO_BED_MIPS/subbams_list_4components.txt
+head -n 4 WORKFLOWS_OUTPUTS/READ_MAPPING/subbams_list.txt > WORKFLOWS_OUTPUTS/READ_MAPPING/subbams_list_4components.txt
 ${GECKO_PATH}/runGeCKO.sh --workflow VariantCalling --config-file CONFIG/config_VariantCalling_components.yml --cluster-profile CONFIG/VC_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
 
 # Filtering Variant Calling output to extract MIP-targeted SNPs only
-VC_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VARIANT_CALLING/SVEVO_BED_MIPS_4COMPONENTS/GENOTYPE_GVCFS"
-bcftools view -R ${USECASE_DATA}/INFO_FILES/MIPS/mips_snp.list ${VC_COMP_OUTPUT_DIR}/variant_calling_converted.vcf.gz -o ${VC_COMP_OUTPUT_DIR}/variant_calling_converted_targeted.vcf
+VC_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VARIANT_CALLING/COMPONENTS/GENOTYPE_GVCFS"
+bcftools view -R ${USECASE_DATA}/INFO_FILES/MIPS/mips_snp.list ${VC_COMP_OUTPUT_DIR}/variant_calling_converted.vcf.gz -o ${VC_COMP_OUTPUT_DIR}/variant_calling_converted_targeted.vcf > est-ce qu'il faut ensuite le gzipper pour VF??? 
 grep "^chr" ${VC_COMP_OUTPUT_DIR}/variant_calling_converted_targeted.vcf | cut -f1,2 > ${VC_COMP_OUTPUT_DIR}/retrieved_targeted_SNPs.list # à quoi sert ce fichier ?
 
 # Quality filtering of the retained MIP-targeted SNPs
@@ -108,7 +110,7 @@ The final genotyping matrix (VCF file) produced by the VcfFiltering step is avai
 ``` bash
 # Variant calling among the mixtures
 cd "$GECKO_OUTPUTS"
-tail -n +5 WORKFLOWS_OUTPUTS/READ_MAPPING/SVEVO_BED_MIPS/subbams_list.txt > WORKFLOWS_OUTPUTS/READ_MAPPING/SVEVO_BED_MIPS/subbams_list_27mixtures.txt
+tail -n +5 WORKFLOWS_OUTPUTS/READ_MAPPING/subbams_list.txt > WORKFLOWS_OUTPUTS/READ_MAPPING/subbams_list_27mixtures.txt
 ${GECKO_PATH}/runGeCKO.sh --workflow VariantCalling --config-file CONFIG/config_VariantCalling_mixtures.yml --cluster-profile CONFIG/VC_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
 
 # Filtering Variant Calling output to extract validated SNPs only
