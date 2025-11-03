@@ -20,6 +20,12 @@ A discuter :
 - j'ai enlevé _targeted_filtered des noms des fichiers de depths et all_freqs pour ne garder que mixtures et components
 - j'ai enlevé les nombres (4 et 27) des noms des fichiers de config VC et VF pour ne garder que mixtures et components
 - où on met les sorties de plot_depth_per_marker.R et plot_MAF_hist.R > dans ALLELE_FREQS ou GENOTYPE_FREQS ?
+
+Morgane: 
+- Est-ce qu'il ne faudrait pas mettre ces deux lignes ne sont pas dans la partie "Genotyping matrix construction"
+  VF_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VCF_FILTERING/SVEVO_BED_MIPS_4COMPONENTS_FILTERED"
+  grep "^chr" ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf | cut -f1,2 > ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list
+
 ---
 
 This repository provides the data and configuration files used in the use case presented in [the paper reference].  
