@@ -27,7 +27,9 @@ Morgane:
   grep "^chr" ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf | cut -f1,2 > ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list
 - est-ce qu'il faut laisser 4 et 27 sur les noms des subbams.list ? (je les aurait enlever pour être raccord avec le nom des config mais en meme temps c'est bien de laisser 27 mixtures pour comprendre que c'est pas 31)
 - il faudrait rajouter: list of targeted SNPs ( mips_snp.list) used for the filtering step (VF workflow) is available in [INFO_FILES/MIPS](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/INFO_FILES/MIPS) + maj commande bcftools view -R
-- dans le config_VF il est noté que le vcf doit être au format .vcf.gz mais j'ai l'impression que ça marche avec le format .vcf 
+- dans le config_VF il est noté que le vcf doit être au format .vcf.gz mais j'ai l'impression que ça marche avec le format .vcf
+- voir si on peut ajouter SCRIPT dans le path:  AF_SCRIPTS=$(realpath "mip-poolfreq/Afreq/scripts") car si on ferme la cession entre la création du real path et ${AF_SCRIPTS}/compute_allelic_freqs.sh ça ne fonctionne pas + chmod 755 ${AF_SCRIPTS}/compute_allelic_freqs.sh
+  
 ---
 
 This repository provides the data and configuration files used in the use case presented in [the paper reference].  
@@ -97,8 +99,8 @@ ${GECKO_PATH}/runGeCKO.sh --workflow VariantCalling --config-file CONFIG/config_
 
 # Filtering Variant Calling output to extract MIP-targeted SNPs only
 VC_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VARIANT_CALLING/COMPONENTS/GENOTYPE_GVCFS"
-bcftools view -R ${USECASE_DATA}/INFO_FILES/MIPS/mips_snp.list ${VC_COMP_OUTPUT_DIR}/variant_calling_converted.vcf.gz -o ${VC_COMP_OUTPUT_DIR}/variant_calling_converted_targeted.vcf > est-ce qu'il faut ensuite le gzipper pour VF??? 
-grep "^chr" ${VC_COMP_OUTPUT_DIR}/variant_calling_converted_targeted.vcf | cut -f1,2 > ${VC_COMP_OUTPUT_DIR}/retrieved_targeted_SNPs.list # à quoi sert ce fichier ?
+bcftools view -R ${USECASE_DATA}/INFO_FILES/MIPS/mips_snp.list ${VC_COMP_OUTPUT_DIR}/variant_calling_converted.vcf.gz -o ${VC_COMP_OUTPUT_DIR}/variant_calling_converted_targeted.vcf
+grep "^chr" ${VC_COMP_OUTPUT_DIR}/variant_calling_converted_targeted.vcf | cut -f1,2 > ${VC_COMP_OUTPUT_DIR}/retrieved_targeted_SNPs.list # à quoi sert ce fichier ? > juste info 
 
 # Quality filtering of the retained MIP-targeted SNPs
 ${GECKO_PATH}/runGeCKO.sh --workflow VcfFiltering --config-file CONFIG/config_VcfFiltering_components.yml --cluster-profile CONFIG/VF_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
@@ -114,9 +116,9 @@ tail -n +5 WORKFLOWS_OUTPUTS/READ_MAPPING/subbams_list.txt > WORKFLOWS_OUTPUTS/R
 ${GECKO_PATH}/runGeCKO.sh --workflow VariantCalling --config-file CONFIG/config_VariantCalling_mixtures.yml --cluster-profile CONFIG/VC_CLUSTER_PROFILE_SGE --jobs 20 --latency-wait 60
 
 # Filtering Variant Calling output to extract validated SNPs only
-VF_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VCF_FILTERING/SVEVO_BED_MIPS_4COMPONENTS_FILTERED"
+VF_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS"
 grep "^chr" ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf | cut -f1,2 > ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list
-VC_MIX_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VARIANT_CALLING/SVEVO_BED_MIPS_27MIXTURES/GENOTYPE_GVCFS"
+VC_MIX_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS"
 bcftools view -R ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list ${VC_MIX_OUTPUT_DIR}/variant_calling_converted.vcf.gz -o ${VC_MIX_OUTPUT_DIR}/variant_calling_converted_targeted.vcf
 
 # Compute mixtures' SNP read depths and allele frequencies
