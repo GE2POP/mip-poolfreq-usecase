@@ -29,7 +29,8 @@ Morgane:
 - il faudrait rajouter: list of targeted SNPs ( mips_snp.list) used for the filtering step (VF workflow) is available in [INFO_FILES/MIPS](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/INFO_FILES/MIPS) + maj commande bcftools view -R
 - dans le config_VF il est noté que le vcf doit être au format .vcf.gz mais j'ai l'impression que ça marche avec le format .vcf
 - voir si on peut ajouter SCRIPT dans le path:  AF_SCRIPTS=$(realpath "mip-poolfreq/Afreq/scripts") car si on ferme la cession entre la création du real path et ${AF_SCRIPTS}/compute_allelic_freqs.sh ça ne fonctionne pas + chmod 755 ${AF_SCRIPTS}/compute_allelic_freqs.sh
-  
+  >> problème de path pour faire les calculs des depth + freq > voir notes sur mon script : mip-poolfreq-usecase.sh
+- où est-ce qu'on range les fichiers workflows_infos sur git ? 
 ---
 
 This repository provides the data and configuration files used in the use case presented in [the paper reference].  
