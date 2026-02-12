@@ -2,32 +2,33 @@
 ### [tmp] To-do:
 - ajouter une section au début qui décrit où sont les sorties principales dans l'arborescence (matrice génotypage, allfreq, depths, genofreq, comparaisons...)
 - mettre qqch à la place de [the paper reference]
-- ajouter les cmdes pour dl les fastq d'entrée
+- ajouter les cmdes pour dl les fastq d'entrée quand on les aura mis sur un dépot
+- quand raw_data dispo se mettre à la place d'un utilisateur et check que tout tourne et donne les mêmes résultats
 - refaire tourner RM sans sous-dossier SVEVO_BED_MIPS >> OK
 - refaire tourner VC avec des noms de sous-dossier simplifiés dans VARIANT_CALLING_SUBFOLDER (genre COMPONENTS et MIXTURES) >> OK
 - refaire tourner VF sans sous-dossier SVEVO_BED_MIPS_4COMPONENTS_FILTERED (ou alors juste "COMPONENTS" comme nom ?) >> OK
 - fichiers config : enlever les commentaires (paramètres non utilisés)  + simplifier les chemins en dur >> OK
-- màj fichier config GeCKO DC avec un nom de DEMULT_DIR qui correspond à ce qu'on va partager comme raw_data  >> MIP_POOLFREQ_USECASE_RAW_DATA
+- màj fichier config GeCKO DC avec un nom de DEMULT_DIR qui correspond à ce qu'on va partager comme raw_data  >> MIP_POOLFREQ_USECASE_RAW_DATA >> OK
 - ajouter après chaque appel de script R que les fichiers de sortie sont dispo dans ... (mettre le chemin du dossier)
-- quand raw_data dispo se mettre à la place d'un utilisateur et check que tout tourne et donne les mêmes résultats
+
 
 A discuter :
 - j'ai renommé le fichier targeted_SNPs.list en retrieved_targeted_SNPs.list, mais je ne sais plus à quoi il sert, est-ce que c'est nécessaire de le garder  >> c'était juste pour info, on peut le supprimer si c'est pas utile
 - j'ai préféré mettre les fichiers intermédiaires (créés à la main hors de GeCKO) variant_calling_converted_targeted.vcf et retrieved_targeted_SNPs.list dans le dossier de sortie GeCKO (VARIANT_CALLING/SVEVO_BED_MIPS_4COMPONENTS/GENOTYPE_GVCFS) à côté de la sortie de GeCKO, plutôt que dans un dossier GENOTYPING_MATRIX parce que ça ne correspond pas au vcf final donc ça portait à confusion je trouve >> si on fait comme ça il faut màj le champ VCF_FILE du config VF avec le bon chemin >> OK
 - idem pour variant_calling_converted_targeted_filtered.vcf (le vcf final des mixtures) que j'ai préféré mettre dans VARIANT_CALLING/SVEVO_BED_MIPS_27MIXTURES/GENOTYPE_GVCFS plutôt que dans RESULTS/ALLELIC_FREQUENCIES >> OK
 - j'ai renommé targeted_filtered_SNPs.list (la liste finale des SNPs de la genotyping matrix) en validated_SNPs.list >> OK
-- j'ai renommé variant_calling_converted_targeted_filtered.vcf (vcf des mixtures après extraction des validated) en variant_calling_converted_targeted.vcf >> Est-ce qu'il ne  faudrait pas mettre plutot "validated_SNPs" pour reprendre qu'on comprenne que c'est la liste de la matrice de génotypage issue de Targeted + filtered ?
+- j'ai renommé variant_calling_converted_targeted_filtered.vcf (vcf des mixtures après extraction des validated) en variant_calling_converted_targeted.vcf >> Est-ce qu'il ne  faudrait pas mettre plutot "validated_SNPs" pour reprendre qu'on comprenne que c'est la liste de la matrice de génotypage issue de Targeted + filtered ? >> oui finalement on garde variant_calling_converted_validated.vcf
 - j'ai enlevé _targeted_filtered des noms des fichiers de depths et all_freqs pour ne garder que mixtures et components >> OK
 - j'ai enlevé les nombres (4 et 27) des noms des fichiers de config VC et VF pour ne garder que mixtures et components >> OK
-- où on met les sorties de plot_depth_per_marker.R et plot_MAF_hist.R > dans ALLELE_FREQS ou GENOTYPE_FREQS ?
+- où on met les sorties de plot_depth_per_marker.R et plot_MAF_hist.R > dans ALLELE_FREQS ou GENOTYPE_FREQS ? >> plutôt ALLELE_FREQS
 
 Morgane: 
 - Est-ce qu'il ne faudrait pas mettre ces deux lignes ne sont pas dans la partie "Genotyping matrix construction"
   VF_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VCF_FILTERING/SVEVO_BED_MIPS_4COMPONENTS_FILTERED"
-  grep "^chr" ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf | cut -f1,2 > ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list
-- est-ce qu'il faut laisser 4 et 27 sur les noms des subbams.list ? (je les aurait enlever pour être raccord avec le nom des config mais en meme temps c'est bien de laisser 27 mixtures pour comprendre que c'est pas 31)
-- il faudrait rajouter: list of targeted SNPs ( mips_snp.list) used for the filtering step (VF workflow) is available in [INFO_FILES/MIPS](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/INFO_FILES/MIPS) + maj commande bcftools view -R
-- dans le config_VF il est noté que le vcf doit être au format .vcf.gz mais j'ai l'impression que ça marche avec le format .vcf
+  grep "^chr" ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf | cut -f1,2 > ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list >> OK
+- est-ce qu'il faut laisser 4 et 27 sur les noms des subbams.list ? (je les aurait enlever pour être raccord avec le nom des config mais en meme temps c'est bien de laisser 27 mixtures pour comprendre que c'est pas 31) >> on enlève
+- il faudrait rajouter: list of targeted SNPs ( mips_snp.list) used for the filtering step (VF workflow) is available in [INFO_FILES/MIPS](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/INFO_FILES/MIPS) + maj commande bcftools view -R >> OK
+- dans le config_VF il est noté que le vcf doit être au format .vcf.gz mais j'ai l'impression que ça marche avec le format .vcf >> OK
 - voir si on peut ajouter SCRIPT dans le path:  AF_SCRIPTS=$(realpath "mip-poolfreq/Afreq/scripts") car si on ferme la cession entre la création du real path et ${AF_SCRIPTS}/compute_allelic_freqs.sh ça ne fonctionne pas + chmod 755 ${AF_SCRIPTS}/compute_allelic_freqs.sh
   >> problème de path pour faire les calculs des depth + freq > voir notes sur mon script : mip-poolfreq-usecase.sh
 - où est-ce qu'on range les fichiers workflows_infos sur git ? 
