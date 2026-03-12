@@ -109,7 +109,7 @@ Raw sequencing reads used in the study are available from the Recherche Data Gou
 
 Download and extract the dataset:
 ``` bash
-mkdir RAW_DATA && cd RAW_DATA && \
+mkdir -p RAW_DATA && cd RAW_DATA && \
 curl -L -o RAW_DATA.zip \
 "https://entrepot.recherche.data.gouv.fr/api/access/dataset/:persistentId/?persistentId=doi:10.57745/HUHNZK"
 unzip RAW_DATA.zip
@@ -143,8 +143,7 @@ The `mip-poolfreq` container provides the two command-line tools used in this an
 
 Download the container from **GHCR**:
 ``` bash
-mkdir -p SCRIPTS
-cd SCRIPTS
+mkdir -p SCRIPTS && cd SCRIPTS && \
 apptainer pull mip-poolfreq.sif docker://ghcr.io/ge2pop/mip-poolfreq:latest
 MIP_POOLFREQ_SIF=$(realpath mip-poolfreq.sif)
 cd ..
