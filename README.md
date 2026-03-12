@@ -136,7 +136,7 @@ The read mapping step requires the Svevo durum wheat reference genome (assembly 
 Download and extract the genome:
 ``` bash
 mkdir -p REFERENCE && cd REFERENCE && \
-curl -L https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/900/231/445/GCA_900231445.1_Triticum_turgidum_Svevo/GCA_900231445.1_Triticum_turgidum_Svevo_genomic.fna.gz \
+curl -L https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/900/231/445/GCA_900231445.1_Svevo.v1/GCA_900231445.1_Svevo.v1_genomic.fna.gz \
 | gunzip > Svevo.fasta
 ```
 The reference genome will be stored at:  
