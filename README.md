@@ -153,7 +153,7 @@ cd ..
 Clone the GeCKO repository:
 ``` bash
 cd SCRIPTS
-git clone https://github.com/GE2POP/GeCKO.git
+git clone git@github.com:/GE2POP/GeCKO.git
 GECKO_PATH=$(realpath GeCKO)
 cd ..
 ```
