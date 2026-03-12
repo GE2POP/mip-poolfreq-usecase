@@ -114,6 +114,7 @@ curl -L -o RAW_DATA.zip \
 "https://entrepot.recherche.data.gouv.fr/api/access/dataset/:persistentId/?persistentId=doi:10.57745/HUHNZK"
 unzip RAW_DATA.zip
 rm RAW_DATA.zip
+cd ..
 ```
 
 The sequencing reads will be extracted to:  
