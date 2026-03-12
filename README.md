@@ -1,10 +1,10 @@
 
 ### To-do:
-- ajouter une section au début qui décrit où sont les sorties principales dans l'arborescence (matrice génotypage, allfreq, depths, genofreq, comparaisons...) (ne pas oublier mips_snp.list)
+- ajouter une section au début qui décrit où sont les sorties principales dans l'arborescence (matrice génotypage, allfreq, depths, genofreq, comparaisons...) (ne pas oublier mips_snp.list) >> manque encore les INFO_FILES
 - mettre qqch à la place de [the paper reference]
 - quand raw_data dispo se mettre à la place d'un utilisateur et check que tout tourne et donne les mêmes résultats
 - ajouter après chaque appel de script R que les fichiers de sortie sont dispo dans ... (mettre le chemin du dossier)
-- faire script ou bloc avec toutes les variables de chemins isolées à exécuter juste avant de commencer les analyses
+- faire script ou bloc avec toutes les variables de chemins isolées à exécuter juste avant de commencer les analyses >> OK (script)
 - mettre les fichiers workflows_infos dans INFO_FILES/GECKO/WORKFLOW_INFO ?
 
 ### Fait :
