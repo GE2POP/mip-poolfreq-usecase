@@ -1,12 +1,11 @@
 
-### [tmp] To-do:
-- ajouter une section au début qui décrit où sont les sorties principales dans l'arborescence (matrice génotypage, allfreq, depths, genofreq, comparaisons...)
+### To-do:
+- ajouter une section au début qui décrit où sont les sorties principales dans l'arborescence (matrice génotypage, allfreq, depths, genofreq, comparaisons...) (ne pas oublier mips_snp.list)
 - mettre qqch à la place de [the paper reference]
 - quand raw_data dispo se mettre à la place d'un utilisateur et check que tout tourne et donne les mêmes résultats
 - ajouter après chaque appel de script R que les fichiers de sortie sont dispo dans ... (mettre le chemin du dossier)
-- actuellement variant_calling_converted_targeted.vcf = vcf final des components (entrée de Gfreq) et variant_calling_converted_validated.vcf = vcf final des mixtures (entrée de Afreq)
-  >> on garde ces noms ?
-
+- faire script ou bloc avec toutes les variables de chemins isolées à exécuter juste avant de commencer les analyses
+- mettre les fichiers workflows_infos dans INFO_FILES/GECKO/WORKFLOW_INFO ?
 
 ### Fait :
 - refaire tourner RM sans sous-dossier SVEVO_BED_MIPS
@@ -14,22 +13,11 @@
 - refaire tourner VF sans sous-dossier SVEVO_BED_MIPS_4COMPONENTS_FILTERED (ou alors juste "COMPONENTS" comme nom ?) >> j'ai mis COMPONENTS
 - fichier targeted_SNPs.list supprimé
 
-A discuter :
-- j'ai renommé variant_calling_converted_targeted_filtered.vcf (vcf des mixtures après extraction des validated) en variant_calling_converted_targeted.vcf >> Est-ce qu'il ne  faudrait pas mettre plutot "validated_SNPs" pour reprendre qu'on comprenne que c'est la liste de la matrice de génotypage issue de Targeted + filtered ? >> oui finalement on garde variant_calling_converted_validated.vcf
-- j'ai enlevé _targeted_filtered des noms des fichiers de depths et all_freqs pour ne garder que mixtures et components >> OK
-- j'ai enlevé les nombres (4 et 27) des noms des fichiers de config VC et VF pour ne garder que mixtures et components >> OK
-- où on met les sorties de plot_depth_per_marker.R et plot_MAF_hist.R > dans ALLELE_FREQS ou GENOTYPE_FREQS ? >> plutôt ALLELE_FREQS
-
-Morgane: 
-- Est-ce qu'il ne faudrait pas mettre ces deux lignes ne sont pas dans la partie "Genotyping matrix construction"
+### à réfléchir : 
+- Est-ce qu'il ne faudrait pas mettre ces deux lignes dans la partie "Genotyping matrix construction"
   VF_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VCF_FILTERING/SVEVO_BED_MIPS_4COMPONENTS_FILTERED"
-  grep "^chr" ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf | cut -f1,2 > ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list >> OK
-- est-ce qu'il faut laisser 4 et 27 sur les noms des subbams.list ? (je les aurait enlever pour être raccord avec le nom des config mais en meme temps c'est bien de laisser 27 mixtures pour comprendre que c'est pas 31) >> on enlève
-- il faudrait rajouter: list of targeted SNPs ( mips_snp.list) used for the filtering step (VF workflow) is available in [INFO_FILES/MIPS](https://github.com/GE2POP/mip-poolfreq-usecase/tree/main/INFO_FILES/MIPS) + maj commande bcftools view -R >> OK
-- dans le config_VF il est noté que le vcf doit être au format .vcf.gz mais j'ai l'impression que ça marche avec le format .vcf >> OK
-- voir si on peut ajouter SCRIPT dans le path:  AF_SCRIPTS=$(realpath "mip-poolfreq/Afreq/scripts") car si on ferme la cession entre la création du real path et ${AF_SCRIPTS}/compute_allelic_freqs.sh ça ne fonctionne pas + chmod 755 ${AF_SCRIPTS}/compute_allelic_freqs.sh
-  >> problème de path pour faire les calculs des depth + freq > voir notes sur mon script : mip-poolfreq-usecase.sh
-- où est-ce qu'on range les fichiers workflows_infos sur git ? 
+  grep "^chr" ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf | cut -f1,2 > ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list
+
 
 
 ---
