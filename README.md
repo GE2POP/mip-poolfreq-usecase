@@ -109,6 +109,7 @@ Raw sequencing reads used in the study are available from the Recherche Data Gou
 
 Download and extract the dataset:
 ``` bash
+mkdir RAW_DATA && cd RAW_DATA && \
 curl -L -o RAW_DATA.zip \
 "https://entrepot.recherche.data.gouv.fr/api/access/dataset/:persistentId/?persistentId=doi:10.57745/HUHNZK"
 unzip RAW_DATA.zip
