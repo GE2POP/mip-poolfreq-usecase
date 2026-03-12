@@ -84,7 +84,7 @@ Raw sequencing data can be downloaded from the public data repository associated
 First clone this repository:
 
 ``` bash
-git clone https://github.com/GE2POP/mip-poolfreq-usecase.git
+git clone git@github.com:GE2POP/mip-poolfreq-usecase.git
 cd mip-poolfreq-usecase
 
 USECASE_DATA=$(realpath .)
