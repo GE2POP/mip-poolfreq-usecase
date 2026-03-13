@@ -188,8 +188,9 @@ Download and extract the genome:
 mkdir -p REFERENCE
 curl -L \
 "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/900/231/445/GCA_900231445.1_Svevo.v1/GCA_900231445.1_Svevo.v1_genomic.fna.gz" \
-| gunzip > REFERENCE/Svevo.fasta
-
+| gunzip \
+| sed -E 's/^>.*chromosome: ([0-9][AB]).*/>chr\1/' \
+> REFERENCE/Svevo.fasta
 ```
 The reference genome will be stored at:  
 `REFERENCE/Svevo.fasta`
