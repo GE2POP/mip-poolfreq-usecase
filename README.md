@@ -1,17 +1,9 @@
 
 ### To-do:
-- ajouter une section au début qui décrit où sont les sorties principales dans l'arborescence (matrice génotypage, allfreq, depths, genofreq, comparaisons...) (ne pas oublier mips_snp.list) >> manque encore les INFO_FILES
 - mettre qqch à la place de [the paper reference]
 - quand raw_data dispo se mettre à la place d'un utilisateur et check que tout tourne et donne les mêmes résultats
 - ajouter après chaque appel de script R que les fichiers de sortie sont dispo dans ... (mettre le chemin du dossier)
-- faire script ou bloc avec toutes les variables de chemins isolées à exécuter juste avant de commencer les analyses >> OK (script)
-- mettre les fichiers workflows_infos dans INFO_FILES/GECKO/WORKFLOW_INFO ?
-
-### Fait :
-- refaire tourner RM sans sous-dossier SVEVO_BED_MIPS
-- refaire tourner VC avec des noms de sous-dossier simplifiés dans VARIANT_CALLING_SUBFOLDER (genre COMPONENTS et MIXTURES)
-- refaire tourner VF sans sous-dossier SVEVO_BED_MIPS_4COMPONENTS_FILTERED (ou alors juste "COMPONENTS" comme nom ?) >> j'ai mis COMPONENTS
-- fichier targeted_SNPs.list supprimé
+- mettre les fichiers workflows_infos dans INFO_FILES/GECKO/WORKFLOW_INFO
 
 ### à réfléchir : 
 - Est-ce qu'il ne faudrait pas mettre ces deux lignes dans la partie "Genotyping matrix construction"
@@ -46,57 +38,57 @@ Users can either directly inspect the data and results used in the paper, or reg
 This repository is organized by analysis outputs, reflecting the main steps of the study. It provides direct access to the main datasets and results.
 
 ### Genotyping matrix
-- [04__Genotype_Locus1_Sample_Locus2_Filtered.vcf](GENOTYPING_MATRIX/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf)  
+- [`04__Genotype_Locus1_Sample_Locus2_Filtered.vcf`](GENOTYPING_MATRIX/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf)  
 Final SNP genotyping matrix used in the study.
 This multi-sample VCF file contains the genotypes of the component libraries at the validated SNP markers used for genotype frequency estimation.
 
-- [validated_SNPs.list](GENOTYPING_MATRIX/validated_SNPs.list)  
+- [`validated_SNPs.list`](GENOTYPING_MATRIX/validated_SNPs.list)  
 List of SNP positions retained after variant filtering.
 These loci correspond to the markers used in the downstream analyses.
 
 ### Allele frequency tables
 Allele frequencies and sequencing depths extracted from the VCF files using `Afreq`.
 
-- [ref_allelic_freqs_components.tsv](ALLELE_FREQS/ref_allelic_freqs_components.tsv)  
+- [`ref_allelic_freqs_components.tsv`](ALLELE_FREQS/ref_allelic_freqs_components.tsv)  
 Reference allele frequencies for each SNP in the component libraries.
 
-- [ref_allelic_freqs_mixtures.tsv](ALLELE_FREQS/ref_allelic_freqs_mixtures.tsv)  
+- [`ref_allelic_freqs_mixtures.tsv`](ALLELE_FREQS/ref_allelic_freqs_mixtures.tsv)  
 Reference allele frequencies for each SNP in the mixtures.
 
-- [total_depths_components.tsv](ALLELE_FREQS/total_depths_components.tsv)  
+- [`total_depths_components.tsv`](ALLELE_FREQS/total_depths_components.tsv)  
 Sequencing depth per SNP in the component libraries.
 
-- [total_depths_mixtures.tsv](ALLELE_FREQS/total_depths_mixtures.tsv)  
+- [`total_depths_mixtures.tsv`](ALLELE_FREQS/total_depths_mixtures.tsv)  
 Sequencing depth per SNP in the mixtures.
 
 ### Depth summaries
 Summary statistics and diagnostic plots of sequencing depth across SNP markers.
 
-- [mean_depth_per_marker.tsv](ALLELE_FREQS/depth/mean_depth_per_marker.tsv)  
+- [`mean_depth_per_marker.tsv`](ALLELE_FREQS/depth/mean_depth_per_marker.tsv)  
 Mean read depth per SNP across samples.
 
-- [depth_per_marker_boxplots.png](ALLELE_FREQS/depth/depth_per_marker_boxplots.png)  
+- [`depth_per_marker_boxplots.png`](ALLELE_FREQS/depth/depth_per_marker_boxplots.png)  
 Distribution of sequencing depth across markers.
 
 ### MAF summaries
 Minor allele frequency statistics computed from the component genotypes.
 
-- [MAFs.tsv](ALLELE_FREQS/maf/MAFs.tsv)  
+- [`MAFs.tsv`](ALLELE_FREQS/maf/MAFs.tsv)  
 Minor allele frequency values for each SNP.
 
-- [MAF_hist.png](ALLELE_FREQS/maf/MAF_hist.png)  
+- [`MAF_hist.png`](ALLELE_FREQS/maf/MAF_hist.png)  
 Histogram of MAF values.
 
-- [marker_set_upsetplot.png](ALLELE_FREQS/maf/marker_set_upsetplot.png)  
+- [`marker_set_upsetplot.png`](ALLELE_FREQS/maf/marker_set_upsetplot.png)  
 UpSet plot showing shared and component-specific SNP markers.
 
 ### Genotype frequency estimation
 
-- [genotype_frequencies.tsv](GENOTYPE_FREQS/genotype_frequencies.tsv)  
+- [`genotype_frequencies.tsv`](GENOTYPE_FREQS/genotype_frequencies.tsv)  
 Estimated genotype frequencies of each component in every mixture, inferred using Gfreq.
 
 ### Evaluation of estimation accuracy
-- [GENOTYPE_FREQS/eval directory](GENOTYPE_FREQS/eval)  
+- [`GENOTYPE_FREQS/eval` directory](GENOTYPE_FREQS/eval)  
 Evaluation of genotype frequency estimation accuracy using `Gfreq eval`, including comparisons between estimated and expected mixture compositions.
 
 This directory contains:
@@ -113,26 +105,26 @@ The repository also provides a set of input and metadata files used throughout t
 #### Experimental metadata
 Files in [`INFO_FILES/EXPERIMENT`](INFO_FILES/EXPERIMENT) describe the biological material and expected compositions used in the study.
 
-- [TKW.tsv](INFO_FILES/EXPERIMENT/TKW.tsv)  
+- [`TKW.tsv`](INFO_FILES/EXPERIMENT/TKW.tsv)  
 Thousand-kernel weight values for the component genotypes.
 
-- [adapter_file.txt](INFO_FILES/EXPERIMENT/adapter_file.txt)  
+- [`adapter_file.txt`](INFO_FILES/EXPERIMENT/adapter_file.txt)  
 Adapter sequences used for read trimming in the DataCleaning workflow.
 
-- [corresp_comp_genotypes_libnames.tsv](INFO_FILES/EXPERIMENT/corresp_comp_genotypes_libnames.tsv)  
+- [`corresp_comp_genotypes_libnames.tsv`](INFO_FILES/EXPERIMENT/corresp_comp_genotypes_libnames.tsv)  
 Correspondence table between component genotype names and library names.
 
-- [expected_geno_freqs_components.tsv](INFO_FILES/EXPERIMENT/expected_geno_freqs_components.tsv)  
+- [`expected_geno_freqs_components.tsv`](INFO_FILES/EXPERIMENT/expected_geno_freqs_components.tsv)  
 Expected genotype frequencies for the component libraries, used as controls in evaluation analyses.
 
-- [expected_geno_freqs_mixtures.tsv](INFO_FILES/EXPERIMENT/expected_geno_freqs_mixtures.tsv)  
+- [`expected_geno_freqs_mixtures.tsv`](INFO_FILES/EXPERIMENT/expected_geno_freqs_mixtures.tsv)  
 Expected genotype frequencies for the artificial mixtures, used to evaluate estimation accuracy.
 
 #### MIP target definition files
-- [mips_snp.list](INFO_FILES/MIPS/mips_snp.list)  
+- [`mips_snp.list`](INFO_FILES/MIPS/mips_snp.list)  
 List of SNP positions targeted by the MIP panel.
 
-- [mips_zones.bed](INFO_FILES/MIPS/mips_zones.bed)  
+- [`mips_zones.bed`](INFO_FILES/MIPS/mips_zones.bed)  
 BED file describing the genomic regions targeted during read remapping.
 
 #### GeCKO configuration files
