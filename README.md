@@ -23,13 +23,13 @@ The analysis demonstrates how **MIP-based targeted sequencing data** can be proc
 
 The workflow combines three main components:
 
-- **GeCKO**  
+- **`GeCKO`**  
 preprocessing of sequencing reads, read mapping, and variant calling
 
-- **Afreq** (`mip-poolfreq`)  
+- **`Afreq`** (`mip-poolfreq`)  
 extraction of reference allele frequencies and sequencing depths from VCF files
 
-- **Gfreq** (`mip-poolfreq`)  
+- **`Gfreq`** (`mip-poolfreq`)  
 estimation and evaluation of genotype frequencies in mixtures
 
 Users can either directly inspect the data and results used in the paper, or regenerate the outputs by following the commands described below.
@@ -88,7 +88,7 @@ UpSet plot showing shared and component-specific SNP markers.
 Estimated genotype frequencies of each component in every mixture, inferred using Gfreq.
 
 ### Evaluation of estimation accuracy
-- [`GENOTYPE_FREQS/eval` directory](GENOTYPE_FREQS/eval)  
+- [`GENOTYPE_FREQS/eval`](GENOTYPE_FREQS/eval) directory   
 Evaluation of genotype frequency estimation accuracy using `Gfreq eval`, including comparisons between estimated and expected mixture compositions.
 
 This directory contains:
@@ -133,10 +133,10 @@ The [`INFO_FILES/GECKO`](INFO_FILES/GECKO) directory contains the GeCKO workflow
 ## Reproducing the analysis
 Our workflow proceeds through the following steps:
 
-- Data preprocessing and read mapping with **GeCKO**
+- Data preprocessing and read mapping with **`GeCKO`**
 - Variant calling and SNP filtering
-- Extraction of allele frequencies with **Afreq**
-- Estimation and evaluation of genotype frequencies with **Gfreq**
+- Extraction of allele frequencies with **`Afreq`**
+- Estimation and evaluation of genotype frequencies with **`Gfreq`**
 
 It assumes the following project structure:
 
@@ -165,7 +165,7 @@ It assumes the following project structure:
     └── GENOTYPE_FREQS/</strong>
 </pre>
 
-Directories RAW_DATA, REFERENCE, SCRIPTS and RESULTS will be generated automatically by the commands described below.
+Directories `RAW_DATA`, `REFERENCE`, `SCRIPTS` and `RESULTS` will be generated automatically by the commands described below.
 
 ### Clone this repository
 ``` bash
