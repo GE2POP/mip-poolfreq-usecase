@@ -107,6 +107,36 @@ This directory contains:
 
 For a detailed description of these outputs, see the `Gfreq eval` [documentation](https://github.com/GE2POP/mip-poolfreq/tree/main/Gfreq).
 
+### Additional input and metadata files
+The repository also provides a set of input and metadata files used throughout the analysis, grouped in the `INFO_FILES` directory.
+
+#### Experimental metadata
+Files in [`INFO_FILES/EXPERIMENT`](INFO_FILES/EXPERIMENT) describe the biological material and expected compositions used in the study.
+
+- [TKW.tsv](INFO_FILES/EXPERIMENT/TKW.tsv)  
+Thousand-kernel weight values for the component genotypes.
+
+- [adapter_file.txt](INFO_FILES/EXPERIMENT/adapter_file.txt)  
+Adapter sequences used for read trimming in the DataCleaning workflow.
+
+- [corresp_comp_genotypes_libnames.tsv](INFO_FILES/EXPERIMENT/corresp_comp_genotypes_libnames.tsv)  
+Correspondence table between component genotype names and library names.
+
+- [expected_geno_freqs_components.tsv](INFO_FILES/EXPERIMENT/expected_geno_freqs_components.tsv)  
+Expected genotype frequencies for the component libraries, used as controls in evaluation analyses.
+
+- [expected_geno_freqs_mixtures.tsv](INFO_FILES/EXPERIMENT/expected_geno_freqs_mixtures.tsv)  
+Expected genotype frequencies for the artificial mixtures, used to evaluate estimation accuracy.
+
+#### MIP target definition files
+- [mips_snp.list](INFO_FILES/MIPS/mips_snp.list)  
+List of SNP positions targeted by the MIP panel.
+
+- [mips_zones.bed](INFO_FILES/MIPS/mips_zones.bed)  
+BED file describing the genomic regions targeted during read remapping.
+
+#### GeCKO configuration files
+The [`INFO_FILES/GECKO`](INFO_FILES/GECKO) directory contains the GeCKO workflow configuration files used to reproduce the analysis (see [GeCKO configuration files](#gecko-configuration-files)).
 
 ## Reproducing the analysis
 Our workflow proceeds through the following steps:
