@@ -397,7 +397,7 @@ Reference allele frequencies and total sequencing depths are computed from the V
 
 ``` bash
 apptainer exec "${MIP_POOLFREQ_SIF}" Afreq estimate \
-  --vcf "${GECKO_OUTPUTS}/${VC_MIX_OUTPUT_DIR}/variant_calling_converted_validated.vcf" \
+  --vcf "${VC_MIX_OUTPUT_DIR}/variant_calling_converted_validated.vcf" \
   --out-prefix ${AF_MIXTURES}/mixtures
 ```
 
@@ -410,7 +410,7 @@ The same is done for components:
 
 ``` bash
 apptainer exec "${MIP_POOLFREQ_SIF}" Afreq estimate \
-  --vcf "${GECKO_OUTPUTS}/${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
+  --vcf "${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
   --out-prefix ${AF_COMPONENTS}/components
 ```
 and produces:
@@ -422,7 +422,7 @@ Estimate genotype frequencies in mixtures using mip-poolfreq ***Gfreq estimate**
 
 ``` bash
 apptainer exec "${MIP_POOLFREQ_SIF}" Gfreq estimate \
-  --vcf "${GECKO_OUTPUTS}/${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
+  --vcf "${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
   --allele_freqs "${AF_MIXTURES}/mixtures_ref_allelic_freqs.tsv" \
   --depths "${AF_MIXTURES}/mixtures_total_depths.tsv" \
   --libs "${EXP_FILE_PATH}/corresp_comp_genotypes_libnames.tsv" \
@@ -438,7 +438,7 @@ out_dir="${GF_MIXTURES}/eval"
 mkdir -p "${out_dir}"
 
 apptainer exec "${MIP_POOLFREQ_SIF}" Gfreq eval \
-  --vcf "${GECKO_OUTPUTS}/${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
+  --vcf "${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
   --allele_freqs_mix "${AF_MIXTURES}/mixtures_ref_allelic_freqs.tsv" \
   --depths_mix "${AF_MIXTURES}/mixtures_total_depths.tsv" \
   --exp_freqs_mix "${EXP_FILE_PATH}/expected_geno_freqs_mixtures.tsv" \
@@ -474,7 +474,7 @@ Compute minor allele frequencies (MAF) across SNP markers in the component libra
 
 ``` bash
 apptainer exec "${MIP_POOLFREQ_SIF}" Gfreq maf \
-  --vcf "${GECKO_OUTPUTS}/${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
+  --vcf "${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
   --libs "${EXP_FILE_PATH}/corresp_comp_genotypes_libnames.tsv" \
   --out_dir "${USECASE_DATA}/ALLELE_FREQS/maf"
 ```
