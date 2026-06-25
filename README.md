@@ -4,6 +4,7 @@
 - quand raw_data dispo se mettre à la place d'un utilisateur et check que tout tourne et donne les mêmes résultats
 - ajouter après chaque appel de script R que les fichiers de sortie sont dispo dans ... (mettre le chemin du dossier)
 - mettre les fichiers workflows_infos dans INFO_FILES/GECKO/WORKFLOW_INFO
+- dire que single genotype seed pool de la publi = component ici
 
 ### à réfléchir : 
 - Est-ce qu'il ne faudrait pas mettre ces deux lignes dans la partie "Genotyping matrix construction"
@@ -21,7 +22,7 @@ This repository provides the data, configuration files, and analysis commands us
 
 The analysis demonstrates how **MIP-based targeted sequencing data** can be processed to estimate **genotype frequencies in wheat mixtures** using the `mip-poolfreq` toolkit.
 
-The workflow combines three main components:
+The workflow combines three analysis modules:
 
 - **`GeCKO`**  
 preprocessing of sequencing reads, read mapping, and variant calling
@@ -33,6 +34,8 @@ extraction of reference allele frequencies and sequencing depths from VCF files
 estimation and evaluation of genotype frequencies in mixtures
 
 Users can either directly inspect the data and results used in the paper, or regenerate the outputs by following the commands described below.
+
+*Note: In this documentation, the term “**components**” is used to refer to what is called “single-genotype seed pools” in our publication.*
 
 ## Accessing the results
 This repository is organized by analysis outputs, reflecting the main steps of the study. It provides direct access to the main datasets and results.
@@ -417,6 +420,15 @@ and produces:
 - `components_ref_allelic_freqs.tsv`
 - `components_total_depths.tsv`
 
+#### Restrict the components Afreq files to SNPs found in mixtures
+```
+awk 'NR==FNR {key[$1 FS $2]=1; next}
+    (($1 FS $2) in key)' ${AF_MIXTURES}/mixtures_ref_allelic_freqs.tsv ${AF_COMPONENTS}/components_ref_allelic_freqs.tsv > ${AF_COMPONENTS}/components_ref_allelic_freqs_mixtureValidated.tsv
+
+awk 'NR==FNR {key[$1 FS $2]=1; next}
+    (($1 FS $2) in key)' ${AF_MIXTURES}/mixtures_total_depths.tsv ${AF_COMPONENTS}/components_total_depths.tsv > ${AF_COMPONENTS}/components_total_depths_mixtureValidated.tsv
+```
+
 ### Genotype frequency estimation
 Estimate genotype frequencies in mixtures using mip-poolfreq ***Gfreq estimate***.
 
@@ -443,8 +455,8 @@ apptainer exec "${MIP_POOLFREQ_SIF}" Gfreq eval \
   --depths_mix "${AF_MIXTURES}/mixtures_total_depths.tsv" \
   --exp_freqs_mix "${EXP_FILE_PATH}/expected_geno_freqs_mixtures.tsv" \
   --min_depth 40 \
-  --allele_freqs_comp "${AF_COMPONENTS}/components_ref_allelic_freqs.tsv" \
-  --depths_comp "${AF_COMPONENTS}/components_total_depths.tsv" \
+  --allele_freqs_comp "${AF_COMPONENTS}/components_ref_allelic_freqs_mixtureValidated.tsv" \
+  --depths_comp "${AF_COMPONENTS}/components_total_depths_mixtureValidated.tsv" \
   --exp_freqs_comp "${EXP_FILE_PATH}/expected_geno_freqs_components.tsv" \
   --libs "${EXP_FILE_PATH}/corresp_comp_genotypes_libnames.tsv" \
   --sampling_step 5 \
