@@ -244,7 +244,7 @@ git clone git@github.com:GE2POP/GeCKO.git SCRIPTS/GeCKO
 #### Prepare working directories
 Create the result directory structure:
 ``` bash
-mkdir -p RESULTS/{GeCKO,ALLELE_FREQS/{COMPONENTS,MIXTURES},GENOTYPE_FREQS}
+mkdir -p RESULTS/{GeCKO,ALLELE_FREQS/{COMPONENTS,MIXTURES,depth,maf},GENOTYPE_FREQS}
 ```
 
 #### GeCKO configuration files
@@ -473,12 +473,12 @@ Compute the mean read depth for each SNP marker across samples and generate a bo
 printf "%s\n%s\n" \
 "${AF_COMPONENTS}/components_total_depths.tsv" \
 "${AF_MIXTURES}/mixtures_total_depths.tsv" \
-> "${USECASE_DATA}/ALLELE_FREQS/depth_files.list"
+> "${AF}/depth/depth_files.list"
 
 apptainer exec "${MIP_POOLFREQ_SIF}" Gfreq depth \
-  --depth_files_list "${USECASE_DATA}/ALLELE_FREQS/depth_files.list" \
+  --depth_files_list "${AF}/depth/depth_files.list" \
   --hline 40 \
-  --out_dir "${USECASE_DATA}/ALLELE_FREQS/depth"
+  --out_dir "${AF}/depth"
 ```
 
 #### Minor allele frequency distribution
@@ -488,5 +488,5 @@ Compute minor allele frequencies (MAF) across SNP markers in the component libra
 apptainer exec "${MIP_POOLFREQ_SIF}" Gfreq maf \
   --vcf "${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
   --libs "${EXP_FILE_PATH}/corresp_comp_genotypes_libnames.tsv" \
-  --out_dir "${USECASE_DATA}/ALLELE_FREQS/maf"
+  --out_dir "${AF}/maf"
 ```
