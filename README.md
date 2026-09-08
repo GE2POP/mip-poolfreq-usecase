@@ -288,7 +288,7 @@ Run the DataCleaning workflow:
   ${GECKO_PATH}/runGeCKO.sh \
     --workflow DataCleaning \
     --config-file ${CONFIG_PATH}/config_DataCleaning.yml \
-    --cluster-profile ${CONFIG_PATH}/DC_CLUSTER_PROFILE_SGE \
+    --cluster-profile ${CONFIG_PATH}/DC_CLUSTER_PROFILE \
     --jobs 20 \
     --latency-wait 60
 )
@@ -301,7 +301,7 @@ Then run the ReadMapping workflow:
   ${GECKO_PATH}/runGeCKO.sh \
     --workflow ReadMapping \
     --config-file ${CONFIG_PATH}/config_ReadMapping.yml \
-    --cluster-profile ${CONFIG_PATH}/RM_CLUSTER_PROFILE_SGE \
+    --cluster-profile ${CONFIG_PATH}/RM_CLUSTER_PROFILE \
     --jobs 20 \
     --latency-wait 60
 )
@@ -325,7 +325,7 @@ Variant calling is first performed on the four mixture components only.
   ${GECKO_PATH}/runGeCKO.sh \
     --workflow VariantCalling \
     --config-file ${CONFIG_PATH}/config_VariantCalling_components.yml \
-    --cluster-profile ${CONFIG_PATH}/VC_CLUSTER_PROFILE_SGE \
+    --cluster-profile ${CONFIG_PATH}/VC_CLUSTER_PROFILE \
     --jobs 20 \
     --latency-wait 60
 )
@@ -352,7 +352,7 @@ Run the GeCKO VcfFiltering workflow:
   ${GECKO_PATH}/runGeCKO.sh \
     --workflow VcfFiltering \
     --config-file ${CONFIG_PATH}/config_VcfFiltering_components.yml \
-    --cluster-profile ${CONFIG_PATH}/VF_CLUSTER_PROFILE_SGE \
+    --cluster-profile ${CONFIG_PATH}/VF_CLUSTER_PROFILE \
     --jobs 20 \
     --latency-wait 60
 )
@@ -375,7 +375,7 @@ Variant calling is then performed on the mixture samples.
   "${GECKO_PATH}/runGeCKO.sh" \
     --workflow VariantCalling \
     --config-file "${CONFIG_PATH}/config_VariantCalling_mixtures.yml" \
-    --cluster-profile "${CONFIG_PATH}/VC_CLUSTER_PROFILE_SGE" \
+    --cluster-profile "${CONFIG_PATH}/VC_CLUSTER_PROFILE" \
     --jobs 20 \
     --latency-wait 60
 )
