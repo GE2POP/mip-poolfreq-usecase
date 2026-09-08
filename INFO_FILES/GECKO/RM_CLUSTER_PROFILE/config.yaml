@@ -10,13 +10,14 @@
 default-resources:
   - mem_mb=5000
   - partition="cpu-dedicated"
-  - account="dedicated-cpu@cirad-long"
+  - account="dedicated-cpu@cirad-normal"
   - time="24:00:00"
 
 
 ## Set resources ('partition' and/or 'mem_mb') for specific steps
 set-resources:
   - Index_Reference:mem_mb=100000
+  - Index_Reference:account=dedicated-cpu@cirad-long
   - Index_Reference:time=7-00:00:00
   - Mapping_PairedEndFastqs:mem_mb=10000
   - Remapping_PairedEndExtractedFastqs:mem_mb=10000

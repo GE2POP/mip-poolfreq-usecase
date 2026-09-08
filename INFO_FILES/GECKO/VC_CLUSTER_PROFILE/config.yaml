@@ -41,6 +41,8 @@ cluster:
   WILDCARDS_NAMES=$(echo {wildcards} | awk -F "=|," '{{WC=""; for (i=2; i<=NF; i+=2) {{WC=WC"_"$i}}; print WC}}') &&
   sbatch
   --partition={resources.partition}
+  --account={resources.account}
+  --time={resources.time}
   --cpus-per-task={threads}
   --mem-per-cpu={resources.mem_mb}M
   --job-name=VC.{rule}
