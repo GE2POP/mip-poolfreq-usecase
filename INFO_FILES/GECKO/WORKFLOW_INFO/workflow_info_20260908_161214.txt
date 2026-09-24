@@ -1,0 +1,132 @@
+		-----------------------------------------------------------------------------
+
+>>>DATE AND TIME:
+Tue Sep  8 04:12:14 PM CEST 2026
+
+>>>WORKFLOW:
+https://github.com/GE2POP/GeCKO/tree/main/VARIANT_CALLING
+
+>>>COMMIT ID:
+3193dc2a473d5c58dab93e71fe3165c17234ebff
+
+>>>CONFIG FILE:
+VARIANT_CALLING_SUBFOLDER: "MIXTURES"
+BAMS_LIST: "WORKFLOWS_OUTPUTS/READ_MAPPING/subbams_list_mixtures.txt"
+REFERENCE: "WORKFLOWS_OUTPUTS/READ_MAPPING/EXTRACTED_BAMS/REFERENCE_zones/Svevo_zones.fasta"
+GENOMIC_REFERENCE_CHR_SIZE: "WORKFLOWS_OUTPUTS/READ_MAPPING/reference_chr_size.txt"
+GATK_HAPLOTYPE_CALLER_JAVA_OPTIONS: "-Xmx30g"
+GATK_HAPLOTYPE_CALLER_EXTRA_OPTIONS: "--native-pair-hmm-threads 10 --max-reads-per-alignment-start 10000"
+GATK_GENOMICS_DB_IMPORT_JAVA_OPTIONS: "-Xmx30g"
+GATK_GENOMICS_DB_IMPORT_EXTRA_OPTIONS: "--reader-threads 20 --batch-size 50 --merge-contigs-into-num-partitions 20"
+GATK_GENOTYPE_GVCFS_JAVA_OPTIONS: "-Xmx30g"
+GATK_GENOTYPE_GVCFS_EXTRA_OPTIONS: "--standard-min-confidence-threshold-for-calling 10"
+
+>>>CLUSTER PROFILE FILE:
+default-resources:
+  - mem_mb=2000
+  - partition="cpu-dedicated"
+  - account="dedicated-cpu@cirad-normal"
+  - time="24:00:00"
+set-resources:
+  - HaplotypeCaller:mem_mb=5000
+  - GenomicsDBImport:mem_mb=5000
+  - GenotypeGVCFs:mem_mb=5000
+  - Plot_GVCFVariablesHistograms:mem_mb=5000
+  - Plot_GVCFDPBoxplot:mem_mb=5000
+  - Plot_GVCFVariantsAlongGenome:mem_mb=5000
+set-threads:
+  - HaplotypeCaller=20
+  - GenomicsDBImport=20
+cluster:
+  mkdir -p Logs_VariantCallingWorkflow &&
+  WILDCARDS_NAMES=$(echo {wildcards} | awk -F "=|," '{{WC=""; for (i=2; i<=NF; i+=2) {{WC=WC"_"$i}}; print WC}}') &&
+  sbatch
+  --partition={resources.partition}
+  --account={resources.account}
+  --time={resources.time}
+  --cpus-per-task={threads}
+  --mem-per-cpu={resources.mem_mb}M
+  --job-name=VC.{rule}
+  --output=Logs_VariantCallingWorkflow/{rule}${{WILDCARDS_NAMES}}.%j.log
+latency-wait: 20
+jobs: 1
+
+>>>SUMMARY:
+output_file	date	rule	version	log-file(s)	status	plan
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/summary.sentinel	-	Write_Summary	-	-	removed temp file	update pending
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/REPORTS/variants_stats_histograms_VC.pdf	Tue Sep  8 16:12:12 2026	Plot_GVCFVariablesHistograms	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/REPORTS/variants_stats_VC.tsv	Tue Sep  8 16:12:02 2026	Summarize_GVCFVariables	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/REPORTS/genotypes_DP_VC.tsv	-	Summarize_GVCFVariables	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/REPORTS/genotypes_GT_VC.tsv	-	Summarize_GVCFVariables	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/REPORTS/variants_pos.tsv	-	Summarize_GVCFVariables	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/REPORTS/contigs_lengths.tsv	-	Summarize_GVCFVariables	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/variant_calling.vcf	-	ConvertPositions	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/variant_calling_converted.vcf.gz	Tue Sep  8 16:11:52 2026	ConvertPositions	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/variant_calling_converted.vcf.gz.csi	Tue Sep  8 16:11:52 2026	ConvertPositions	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/variant_calling.vcf.gz	-	GenotypeGVCFs	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/variant_calling.vcf.gz.tbi	-	GenotypeGVCFs	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/tmp_dir_GVCF	-	GenotypeGVCFs	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOMICS_DB_IMPORT	Tue Sep  8 16:11:22 2026	GenomicsDBImport	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/tmp_dir_DB	-	GenomicsDBImport	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/vcf.list.txt	Tue Sep  8 16:11:02 2026	List_Haplotype	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1310.g.vcf.gz	Tue Sep  8 16:10:52 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1310.g.vcf.gz.tbi	Tue Sep  8 16:10:52 2026	HaplotypeCaller	-		ok	no update
+WORKFLOWS_OUTPUTS/READ_MAPPING/EXTRACTED_BAMS/REFERENCE_zones/Svevo_zones.fasta.fai	Tue Sep  8 15:56:54 2026	Index_Reference	-		ok	no update
+WORKFLOWS_OUTPUTS/READ_MAPPING/EXTRACTED_BAMS/REFERENCE_zones/Svevo_zones.dict	Tue Sep  8 15:56:54 2026	Dictionary_Reference	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1311.g.vcf.gz	Tue Sep  8 16:10:07 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1311.g.vcf.gz.tbi	Tue Sep  8 16:10:07 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1312.g.vcf.gz	Tue Sep  8 16:10:40 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1312.g.vcf.gz.tbi	Tue Sep  8 16:10:40 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1313.g.vcf.gz	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1313.g.vcf.gz.tbi	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1314.g.vcf.gz	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1314.g.vcf.gz.tbi	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1315.g.vcf.gz	Tue Sep  8 16:10:07 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1315.g.vcf.gz.tbi	Tue Sep  8 16:10:07 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1316.g.vcf.gz	Tue Sep  8 16:10:07 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1316.g.vcf.gz.tbi	Tue Sep  8 16:10:07 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1317.g.vcf.gz	Tue Sep  8 16:09:56 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1317.g.vcf.gz.tbi	Tue Sep  8 16:09:56 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1318.g.vcf.gz	Tue Sep  8 16:10:29 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1318.g.vcf.gz.tbi	Tue Sep  8 16:10:29 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1319.g.vcf.gz	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1319.g.vcf.gz.tbi	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1320.g.vcf.gz	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1320.g.vcf.gz.tbi	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1321.g.vcf.gz	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1321.g.vcf.gz.tbi	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1322.g.vcf.gz	Tue Sep  8 16:10:07 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1322.g.vcf.gz.tbi	Tue Sep  8 16:10:07 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1323.g.vcf.gz	Tue Sep  8 16:10:07 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1323.g.vcf.gz.tbi	Tue Sep  8 16:10:07 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1324.g.vcf.gz	Tue Sep  8 16:10:07 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1324.g.vcf.gz.tbi	Tue Sep  8 16:10:07 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1325.g.vcf.gz	Tue Sep  8 16:10:29 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1325.g.vcf.gz.tbi	Tue Sep  8 16:10:29 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1326.g.vcf.gz	Tue Sep  8 16:10:29 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1326.g.vcf.gz.tbi	Tue Sep  8 16:10:29 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1327.g.vcf.gz	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1327.g.vcf.gz.tbi	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1328.g.vcf.gz	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1328.g.vcf.gz.tbi	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1329.g.vcf.gz	Tue Sep  8 16:10:18 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1329.g.vcf.gz.tbi	Tue Sep  8 16:10:18 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1330.g.vcf.gz	Tue Sep  8 16:09:56 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1330.g.vcf.gz.tbi	Tue Sep  8 16:09:56 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1331.g.vcf.gz	Tue Sep  8 16:09:56 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1331.g.vcf.gz.tbi	Tue Sep  8 16:09:56 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1332.g.vcf.gz	Tue Sep  8 16:10:29 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1332.g.vcf.gz.tbi	Tue Sep  8 16:10:29 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1333.g.vcf.gz	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1333.g.vcf.gz.tbi	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1334.g.vcf.gz	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1334.g.vcf.gz.tbi	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1335.g.vcf.gz	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1335.g.vcf.gz.tbi	Tue Sep  8 16:10:51 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1336.g.vcf.gz	Tue Sep  8 16:10:29 2026	HaplotypeCaller	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/HAPLOTYPE_CALLER/Tm1336.g.vcf.gz.tbi	Tue Sep  8 16:10:29 2026	HaplotypeCaller	-		ok	no update
+WORKFLOWS_OUTPUTS/READ_MAPPING/EXTRACTED_BAMS/REFERENCE_zones/Svevo_zones_intervals_for_GATK.list	Tue Sep  8 15:57:04 2026	ListIntervalsReference_Dictionary	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/REPORTS/genotypes_DP_boxplot_VC.pdf	Tue Sep  8 16:12:12 2026	Plot_GVCFDPBoxplot	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VARIANT_CALLING/MIXTURES/GENOTYPE_GVCFS/REPORTS/variants_along_genome_VC.pdf	Tue Sep  8 16:12:12 2026	Plot_GVCFVariantsAlongGenome	-		ok	no update
+
+

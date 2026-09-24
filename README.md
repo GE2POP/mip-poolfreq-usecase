@@ -1,16 +1,7 @@
 
 ### To-do:
 - mettre qqch à la place de [the paper reference]
-- quand raw_data dispo se mettre à la place d'un utilisateur et check que tout tourne et donne les mêmes résultats
 - ajouter après chaque appel de script R que les fichiers de sortie sont dispo dans ... (mettre le chemin du dossier)
-- mettre les fichiers workflows_infos dans INFO_FILES/GECKO/WORKFLOW_INFO
-- dire que single genotype seed pool de la publi = component ici
-
-### à réfléchir : 
-- Est-ce qu'il ne faudrait pas mettre ces deux lignes dans la partie "Genotyping matrix construction"
-  VF_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VCF_FILTERING/SVEVO_BED_MIPS_4COMPONENTS_FILTERED"
-  grep "^chr" ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf | cut -f1,2 > ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list
-
 
 
 ---
@@ -471,7 +462,7 @@ Compute the mean read depth for each SNP marker across samples and generate a bo
 
 ``` bash
 printf "%s\n%s\n" \
-"${AF_COMPONENTS}/components_total_depths.tsv" \
+"${AF_COMPONENTS}/components_total_depths_mixtureValidated.tsv" \
 "${AF_MIXTURES}/mixtures_total_depths.tsv" \
 > "${AF}/depth/depth_files.list"
 

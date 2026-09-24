@@ -1,0 +1,72 @@
+		-----------------------------------------------------------------------------
+
+>>>DATE AND TIME:
+Tue Sep  8 04:05:47 PM CEST 2026
+
+>>>WORKFLOW:
+https://github.com/GE2POP/GeCKO/tree/main/VCF_FILTERING
+
+>>>COMMIT ID:
+3193dc2a473d5c58dab93e71fe3165c17234ebff
+
+>>>CONFIG FILE:
+FILTERING_SUBFOLDER: "COMPONENTS"
+VCF_FILE: "WORKFLOWS_OUTPUTS/VARIANT_CALLING/COMPONENTS/GENOTYPE_GVCFS/variant_calling_converted_targeted.vcf"
+BCFTOOLS_GENOTYPE_FILTERING_OPTIONS: "FMT/DP >= 5 & FMT/GQ >= 15 & GT!=\"het\""
+BCFTOOLS_LOCUS_FILTERING1_OPTIONS: ""
+MAX_NA_PER_SAMPLE: "1"
+BCFTOOLS_LOCUS_FILTERING2_OPTIONS: "TYPE=\"snp\" & TYPE!=\"indel\" & INFO/nbAll=2 & INFO/pNA=0"
+
+>>>CLUSTER PROFILE FILE:
+default-resources:
+  - mem_mb=2000
+  - partition="cpu-dedicated"
+  - account="dedicated-cpu@cirad-normal"
+  - time="2:00:00"
+set-resources:
+  - Plot_FinalVCFVariablesHistograms:mem_mb=5000
+  - Plot_FinalVCFDPBoxplot:mem_mb=5000
+  - Plot_FinalVCFVariantsAlongGenome:mem_mb=5000
+set-threads:
+  - Filter_Genotypes=1
+cluster:
+  mkdir -p Logs_VcfFilteringWorkflow &&
+  WILDCARDS_NAMES=$(echo {wildcards} | awk -F "=|," '{{WC=""; for (i=2; i<=NF; i+=2) {{WC=WC"_"$i}}; print WC}}') &&
+  sbatch
+  --partition={resources.partition}
+  --account={resources.account}
+  --time={resources.time}
+  --cpus-per-task={threads}
+  --mem-per-cpu={resources.mem_mb}M
+  --job-name=VF.{rule}
+  --output=Logs_VcfFilteringWorkflow/{rule}${{WILDCARDS_NAMES}}.%j.log
+latency-wait: 20
+jobs: 1
+
+>>>SUMMARY:
+output_file	date	rule	version	log-file(s)	status	plan
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/summary.sentinel	-	Write_Summary	-	-	removed temp file	update pending
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/variants_stats_histograms_VF.pdf	Tue Sep  8 16:05:45 2026	Plot_FinalVCFVariablesHistograms	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/variants_stats_VF.tsv	Tue Sep  8 16:05:35 2026	Summarize_FinalVCFVariables	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/genotypes_DP_VF.tsv	-	Summarize_FinalVCFVariables	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/genotypes_GT_VF.tsv	-	Summarize_FinalVCFVariables	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/variants_pos.tsv	-	Summarize_FinalVCFVariables	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/contigs_lengths.tsv	-	Summarize_FinalVCFVariables	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf	Tue Sep  8 16:05:25 2026	Filter_Loci_2	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/03__Genotype_Locus1_Sample_Filtered__withExtraStats.vcf	Tue Sep  8 16:05:15 2026	Calculate_LocusExtraStats	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/SampleFilter.imiss	-	Filter_Samples	-		removed temp file	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/samples_to_remove.list	Tue Sep  8 16:05:05 2026	Filter_Samples	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/03__Genotype_Locus1_Sample_Filtered.vcf	Tue Sep  8 16:05:08 2026	Filter_Samples	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/02__Genotype_Locus1_Filtered.vcf	Tue Sep  8 16:04:45 2026	Filter_Loci_1	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/01__Genotype_Filtered.vcf	Tue Sep  8 16:04:35 2026	Filter_Genotypes	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/genotypes_DP_boxplot_VF.pdf	Tue Sep  8 16:05:45 2026	Plot_FinalVCFDPBoxplot	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/variants_along_genome_VF.pdf	Tue Sep  8 16:05:45 2026	Plot_FinalVCFVariantsAlongGenome	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/multiQC_VcfFiltering_report.html	Tue Sep  8 16:05:45 2026	Build_Report	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/00__Raw_Variants.stats	Tue Sep  8 16:05:35 2026	Build_StatsReports	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/01__Genotype_Filtered.stats	Tue Sep  8 16:05:35 2026	Build_StatsReports	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/02__Genotype_Locus1_Filtered.stats	Tue Sep  8 16:05:35 2026	Build_StatsReports	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/03__Genotype_Locus1_Sample_Filtered.stats	Tue Sep  8 16:05:35 2026	Build_StatsReports	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/04__Genotype_Locus1_Sample_Locus2_Filtered.stats	Tue Sep  8 16:05:35 2026	Build_StatsReports	-		ok	no update
+/scratch/users/ardissonm/2019_SCOOP/02_results/20260907_MIP_POOLFREQ_USECASE/mip-poolfreq-usecase/RESULTS/GeCKO/WORKFLOWS_OUTPUTS/VCF_FILTERING/COMPONENTS/REPORTS/missing_data_per_sample.txt	Tue Sep  8 16:05:35 2026	Compute_MissingDataPerSample	-		ok	no update
+
+
