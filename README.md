@@ -312,8 +312,8 @@ These steps produce cleaned mapped reads in:
 
 
 ### Genotyping matrix construction
-#### Variant calling on mixture components
-Variant calling is first performed on the four mixture components only.
+#### Variant calling on components
+Variant calling is first performed on the four components only.
 
 ``` bash
 (
