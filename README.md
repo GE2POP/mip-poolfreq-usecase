@@ -478,3 +478,6 @@ apptainer exec "${MIP_POOLFREQ_SIF}" Gfreq maf \
   --libs "${EXP_FILE_PATH}/corresp_comp_genotypes_libnames.tsv" \
   --out_dir "${USECASE_DATA}/ALLELE_FREQS/maf"
 ```
+
+#### Grain mass effect
+The grain_mass_analysis/ directory contains the input dataset and the rendered analysis, including the code and outputs used for the grain-mass analysis described in the manuscript.
