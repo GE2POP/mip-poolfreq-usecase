@@ -1,15 +1,7 @@
 
 ### To-do:
 - mettre qqch à la place de [the paper reference]
-- quand raw_data dispo se mettre à la place d'un utilisateur et check que tout tourne et donne les mêmes résultats
 - ajouter après chaque appel de script R que les fichiers de sortie sont dispo dans ... (mettre le chemin du dossier)
-- mettre les fichiers workflows_infos dans INFO_FILES/GECKO/WORKFLOW_INFO
-
-### à réfléchir : 
-- Est-ce qu'il ne faudrait pas mettre ces deux lignes dans la partie "Genotyping matrix construction"
-  VF_COMP_OUTPUT_DIR="WORKFLOWS_OUTPUTS/VCF_FILTERING/SVEVO_BED_MIPS_4COMPONENTS_FILTERED"
-  grep "^chr" ${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf | cut -f1,2 > ${VF_COMP_OUTPUT_DIR}/validated_SNPs.list
-
 
 
 ---
@@ -21,7 +13,7 @@ This repository provides the data, configuration files, and analysis commands us
 
 The analysis demonstrates how **MIP-based targeted sequencing data** can be processed to estimate **genotype frequencies in wheat mixtures** using the `mip-poolfreq` toolkit.
 
-The workflow combines three main components:
+The workflow combines three analysis modules:
 
 - **`GeCKO`**  
 preprocessing of sequencing reads, read mapping, and variant calling
@@ -33,6 +25,8 @@ extraction of reference allele frequencies and sequencing depths from VCF files
 estimation and evaluation of genotype frequencies in mixtures
 
 Users can either directly inspect the data and results used in the paper, or regenerate the outputs by following the commands described below.
+
+*Note: In this documentation, the term “**components**” is used to refer to what is called “single-genotype seed pools” in our publication.*
 
 ## Accessing the results
 This repository is organized by analysis outputs, reflecting the main steps of the study. It provides direct access to the main datasets and results.
@@ -241,7 +235,7 @@ git clone git@github.com:GE2POP/GeCKO.git SCRIPTS/GeCKO
 #### Prepare working directories
 Create the result directory structure:
 ``` bash
-mkdir -p RESULTS/{GeCKO,ALLELE_FREQS/{COMPONENTS,MIXTURES},GENOTYPE_FREQS}
+mkdir -p RESULTS/{GeCKO,ALLELE_FREQS/{COMPONENTS,MIXTURES,depth,maf},GENOTYPE_FREQS}
 ```
 
 #### GeCKO configuration files
@@ -285,7 +279,7 @@ Run the DataCleaning workflow:
   ${GECKO_PATH}/runGeCKO.sh \
     --workflow DataCleaning \
     --config-file ${CONFIG_PATH}/config_DataCleaning.yml \
-    --cluster-profile ${CONFIG_PATH}/DC_CLUSTER_PROFILE_SGE \
+    --cluster-profile ${CONFIG_PATH}/DC_CLUSTER_PROFILE \
     --jobs 20 \
     --latency-wait 60
 )
@@ -298,7 +292,7 @@ Then run the ReadMapping workflow:
   ${GECKO_PATH}/runGeCKO.sh \
     --workflow ReadMapping \
     --config-file ${CONFIG_PATH}/config_ReadMapping.yml \
-    --cluster-profile ${CONFIG_PATH}/RM_CLUSTER_PROFILE_SGE \
+    --cluster-profile ${CONFIG_PATH}/RM_CLUSTER_PROFILE \
     --jobs 20 \
     --latency-wait 60
 )
@@ -309,8 +303,8 @@ These steps produce cleaned mapped reads in:
 
 
 ### Genotyping matrix construction
-#### Variant calling on mixture components
-Variant calling is first performed on the four mixture components only.
+#### Variant calling on components
+Variant calling is first performed on the four components only.
 
 ``` bash
 (
@@ -322,7 +316,7 @@ Variant calling is first performed on the four mixture components only.
   ${GECKO_PATH}/runGeCKO.sh \
     --workflow VariantCalling \
     --config-file ${CONFIG_PATH}/config_VariantCalling_components.yml \
-    --cluster-profile ${CONFIG_PATH}/VC_CLUSTER_PROFILE_SGE \
+    --cluster-profile ${CONFIG_PATH}/VC_CLUSTER_PROFILE \
     --jobs 20 \
     --latency-wait 60
 )
@@ -349,7 +343,7 @@ Run the GeCKO VcfFiltering workflow:
   ${GECKO_PATH}/runGeCKO.sh \
     --workflow VcfFiltering \
     --config-file ${CONFIG_PATH}/config_VcfFiltering_components.yml \
-    --cluster-profile ${CONFIG_PATH}/VF_CLUSTER_PROFILE_SGE \
+    --cluster-profile ${CONFIG_PATH}/VF_CLUSTER_PROFILE \
     --jobs 20 \
     --latency-wait 60
 )
@@ -372,7 +366,7 @@ Variant calling is then performed on the mixture samples.
   "${GECKO_PATH}/runGeCKO.sh" \
     --workflow VariantCalling \
     --config-file "${CONFIG_PATH}/config_VariantCalling_mixtures.yml" \
-    --cluster-profile "${CONFIG_PATH}/VC_CLUSTER_PROFILE_SGE" \
+    --cluster-profile "${CONFIG_PATH}/VC_CLUSTER_PROFILE" \
     --jobs 20 \
     --latency-wait 60
 )
@@ -397,7 +391,7 @@ Reference allele frequencies and total sequencing depths are computed from the V
 
 ``` bash
 apptainer exec "${MIP_POOLFREQ_SIF}" Afreq estimate \
-  --vcf "${GECKO_OUTPUTS}/${VC_MIX_OUTPUT_DIR}/variant_calling_converted_validated.vcf" \
+  --vcf "${VC_MIX_OUTPUT_DIR}/variant_calling_converted_validated.vcf" \
   --out-prefix ${AF_MIXTURES}/mixtures
 ```
 
@@ -410,19 +404,28 @@ The same is done for components:
 
 ``` bash
 apptainer exec "${MIP_POOLFREQ_SIF}" Afreq estimate \
-  --vcf "${GECKO_OUTPUTS}/${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
+  --vcf "${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
   --out-prefix ${AF_COMPONENTS}/components
 ```
 and produces:
 - `components_ref_allelic_freqs.tsv`
 - `components_total_depths.tsv`
 
+#### Restrict the components Afreq files to SNPs found in mixtures
+```
+awk 'NR==FNR {key[$1 FS $2]=1; next}
+    (($1 FS $2) in key)' ${AF_MIXTURES}/mixtures_ref_allelic_freqs.tsv ${AF_COMPONENTS}/components_ref_allelic_freqs.tsv > ${AF_COMPONENTS}/components_ref_allelic_freqs_mixtureValidated.tsv
+
+awk 'NR==FNR {key[$1 FS $2]=1; next}
+    (($1 FS $2) in key)' ${AF_MIXTURES}/mixtures_total_depths.tsv ${AF_COMPONENTS}/components_total_depths.tsv > ${AF_COMPONENTS}/components_total_depths_mixtureValidated.tsv
+```
+
 ### Genotype frequency estimation
 Estimate genotype frequencies in mixtures using mip-poolfreq ***Gfreq estimate***.
 
 ``` bash
 apptainer exec "${MIP_POOLFREQ_SIF}" Gfreq estimate \
-  --vcf "${GECKO_OUTPUTS}/${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
+  --vcf "${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
   --allele_freqs "${AF_MIXTURES}/mixtures_ref_allelic_freqs.tsv" \
   --depths "${AF_MIXTURES}/mixtures_total_depths.tsv" \
   --libs "${EXP_FILE_PATH}/corresp_comp_genotypes_libnames.tsv" \
@@ -438,13 +441,13 @@ out_dir="${GF_MIXTURES}/eval"
 mkdir -p "${out_dir}"
 
 apptainer exec "${MIP_POOLFREQ_SIF}" Gfreq eval \
-  --vcf "${GECKO_OUTPUTS}/${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
+  --vcf "${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
   --allele_freqs_mix "${AF_MIXTURES}/mixtures_ref_allelic_freqs.tsv" \
   --depths_mix "${AF_MIXTURES}/mixtures_total_depths.tsv" \
   --exp_freqs_mix "${EXP_FILE_PATH}/expected_geno_freqs_mixtures.tsv" \
   --min_depth 40 \
-  --allele_freqs_comp "${AF_COMPONENTS}/components_ref_allelic_freqs.tsv" \
-  --depths_comp "${AF_COMPONENTS}/components_total_depths.tsv" \
+  --allele_freqs_comp "${AF_COMPONENTS}/components_ref_allelic_freqs_mixtureValidated.tsv" \
+  --depths_comp "${AF_COMPONENTS}/components_total_depths_mixtureValidated.tsv" \
   --exp_freqs_comp "${EXP_FILE_PATH}/expected_geno_freqs_components.tsv" \
   --libs "${EXP_FILE_PATH}/corresp_comp_genotypes_libnames.tsv" \
   --sampling_step 5 \
@@ -459,14 +462,14 @@ Compute the mean read depth for each SNP marker across samples and generate a bo
 
 ``` bash
 printf "%s\n%s\n" \
-"${AF_COMPONENTS}/components_total_depths.tsv" \
+"${AF_COMPONENTS}/components_total_depths_mixtureValidated.tsv" \
 "${AF_MIXTURES}/mixtures_total_depths.tsv" \
-> "${USECASE_DATA}/ALLELE_FREQS/depth_files.list"
+> "${AF}/depth/depth_files.list"
 
 apptainer exec "${MIP_POOLFREQ_SIF}" Gfreq depth \
-  --depth_files_list "${USECASE_DATA}/ALLELE_FREQS/depth_files.list" \
+  --depth_files_list "${AF}/depth/depth_files.list" \
   --hline 40 \
-  --out_dir "${USECASE_DATA}/ALLELE_FREQS/depth"
+  --out_dir "${AF}/depth"
 ```
 
 #### Minor allele frequency distribution
@@ -474,9 +477,9 @@ Compute minor allele frequencies (MAF) across SNP markers in the component libra
 
 ``` bash
 apptainer exec "${MIP_POOLFREQ_SIF}" Gfreq maf \
-  --vcf "${GECKO_OUTPUTS}/${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
+  --vcf "${VF_COMP_OUTPUT_DIR}/04__Genotype_Locus1_Sample_Locus2_Filtered.vcf" \
   --libs "${EXP_FILE_PATH}/corresp_comp_genotypes_libnames.tsv" \
-  --out_dir "${USECASE_DATA}/ALLELE_FREQS/maf"
+  --out_dir "${AF}/maf"
 ```
 
 #### Grain mass effect
