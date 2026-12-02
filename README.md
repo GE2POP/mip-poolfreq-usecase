@@ -1,15 +1,6 @@
-
-### To-do:
-- mettre qqch à la place de [the paper reference]
-- ajouter après chaque appel de script R que les fichiers de sortie sont dispo dans ... (mettre le chemin du dossier)
-
-
----
-
-
 # mip-poolfreq use case: wheat mixture analysis
 
-This repository provides the data, configuration files, and analysis commands used in the use case presented in [paper reference].
+This repository provides the data, configuration files, and analysis commands used in the use case presented in Girodolle et al. (2026), *Quantifying genotype contributions to seed production: application to wheat varietal mixtures* (submitted for publication).
 
 The analysis demonstrates how **MIP-based targeted sequencing data** can be processed to estimate **genotype frequencies in wheat mixtures** using the `mip-poolfreq` toolkit.
 

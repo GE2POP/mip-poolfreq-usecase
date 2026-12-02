@@ -2,15 +2,15 @@ Effect of grain mass on genotype-frequency estimates
 ================
 
 - [Input data](#input-data)
-- [Expected and estimated genotype
-  frequencies](#expected-and-estimated-genotype-frequencies)
 - [Mixed models](#mixed-models)
 - [Parametric bootstrap likelihood-ratio tests to evaluate random
   effects](#parametric-bootstrap-likelihood-ratio-tests-to-evaluate-random-effects)
 - [Comparison of grain-number- and grain-mass-based
   models](#comparison-of-grain-number--and-grain-mass-based-models)
-- [Grain-mass-based model
-  coefficients](#grain-mass-based-model-coefficients)
+- [Model coefficients and 95% confidence
+  intervals](#model-coefficients-and-95-confidence-intervals)
+- [Expected and estimated genotype
+  frequencies](#expected-and-estimated-genotype-frequencies)
 - [Session information](#session-information)
 
 ## Input data
@@ -35,106 +35,6 @@ summary(df)
     ##  3rd Qu.:0.30805  
     ##  Max.   :0.89540  
     ## 
-
-## Expected and estimated genotype frequencies
-
-``` r
-lims <- c(0, 0.95)
-
-# Expected contribution based on grain number
-p_exp <- ggplot(
-  df,
-  aes(
-    x = ExpFreq,
-    y = EstFreq,
-    colour = Component
-  )
-) +
-  geom_abline(
-    intercept = 0,
-    slope = 1,
-    linetype = "dashed"
-  ) +
-  geom_point(
-    size = 1.8,
-    alpha = 0.8
-  ) +
-  scale_x_continuous(
-    limits = lims
-  ) +
-  scale_y_continuous(
-    limits = lims
-  ) +
-  coord_equal() +
-  labs(
-    x = "Grain-number-based expected contribution",
-    y = "Estimated genotype frequency",
-    colour = "Genotype"
-  ) +
-  theme_classic(
-    base_size = 9
-  )
-
-# Expected contribution based on grain mass
-p_mass <- ggplot(
-  df,
-  aes(
-    x = ExpMassFreq,
-    y = EstFreq,
-    colour = Component
-  )
-) +
-  geom_abline(
-    intercept = 0,
-    slope = 1,
-    linetype = "dashed"
-  ) +
-  geom_point(
-    size = 1.8,
-    alpha = 0.8
-  ) +
-  scale_x_continuous(
-    limits = lims
-  ) +
-  scale_y_continuous(
-    limits = lims
-  ) +
-  coord_equal() +
-  labs(
-    x = "Grain-mass-based expected contribution",
-    y = "Estimated genotype frequency",
-    colour = "Genotype"
-  ) +
-  theme_classic(
-    base_size = 9
-  )
-
-p_final <- (
-  p_exp +
-    p_mass +
-    plot_layout(
-      guides = "collect"
-    ) +
-    plot_annotation(
-      tag_levels = "A"
-    )
-) &
-  theme(
-    legend.position = "bottom",
-    plot.tag = element_text(
-      face = "bold",
-      size = 11
-    ),
-    plot.tag.position = c(
-      0.07,
-      1
-    )
-  )
-
-p_final
-```
-
-<img src="effects_on_est_freqs_files/figure-gfm/figure-1.svg" alt="" width="100%" />
 
 ## Mixed models
 
@@ -344,7 +244,50 @@ residual_variance_reduction
 
     ## [1] 50.29474
 
-## Grain-mass-based model coefficients
+## Model coefficients and 95% confidence intervals
+
+### Grain-number-based model
+
+``` r
+freq_coefficients <- fixef(
+  m_freq
+)
+
+freq_confint <- confint(
+  m_freq,
+  parm = c(
+    "(Intercept)",
+    "ExpFreq"
+  ),
+  method = "profile"
+)
+
+freq_coefficient_table <- data.frame(
+  Term = c(
+    "Intercept",
+    "Grain-number-based expected contribution"
+  ),
+  Estimate = unname(
+    freq_coefficients[
+      c(
+        "(Intercept)",
+        "ExpFreq"
+      )
+    ]
+  ),
+  CI_2.5 = freq_confint[, 1],
+  CI_97.5 = freq_confint[, 2],
+  row.names = NULL
+)
+
+freq_coefficient_table
+```
+
+    ##                                       Term    Estimate      CI_2.5    CI_97.5
+    ## 1                                Intercept 0.003720344 -0.02480849 0.03222648
+    ## 2 Grain-number-based expected contribution 1.002345556  0.98802206 1.01666905
+
+### Grain-mass-based model
 
 ``` r
 mass_coefficients <- fixef(
@@ -384,6 +327,133 @@ mass_coefficient_table
     ##                                     Term    Estimate     CI_2.5    CI_97.5
     ## 1                              Intercept 0.002028251 -0.0224091 0.02646101
     ## 2 Grain-mass-based expected contribution 1.007843058  0.9976771 1.01795138
+
+## Expected and estimated genotype frequencies
+
+``` r
+lims <- c(0, 0.95)
+
+model_equation <- function(model) {
+  coefficients <- fixef(model)
+
+  sprintf(
+    "y = %.3f %s %.3fx",
+    coefficients[1],
+    ifelse(coefficients[2] < 0, "-", "+"),
+    abs(coefficients[2])
+  )
+}
+
+# Expected contribution based on grain number
+p_exp <- ggplot(
+  df,
+  aes(
+    x = ExpFreq,
+    y = EstFreq,
+    colour = Component
+  )
+) +
+  geom_abline(
+    intercept = 0,
+    slope = 1,
+    linetype = "dashed"
+  ) +
+  geom_point(
+    size = 1.8,
+    alpha = 0.8
+  ) +
+  scale_x_continuous(
+    limits = lims
+  ) +
+  scale_y_continuous(
+    limits = lims
+  ) +
+  coord_equal() +
+  labs(
+    x = "Grain-number-based expected contribution",
+    y = "Estimated genotype frequency",
+    colour = "Genotype"
+  ) +
+  theme_classic(
+    base_size = 9
+  ) +
+  annotate(
+    "text",
+    x = 0.05,
+    y = 0.90,
+    label = model_equation(m_freq),
+    hjust = 0,
+    size = 3
+  )
+
+# Expected contribution based on grain mass
+p_mass <- ggplot(
+  df,
+  aes(
+    x = ExpMassFreq,
+    y = EstFreq,
+    colour = Component
+  )
+) +
+  geom_abline(
+    intercept = 0,
+    slope = 1,
+    linetype = "dashed"
+  ) +
+  geom_point(
+    size = 1.8,
+    alpha = 0.8
+  ) +
+  scale_x_continuous(
+    limits = lims
+  ) +
+  scale_y_continuous(
+    limits = lims
+  ) +
+  coord_equal() +
+  labs(
+    x = "Grain-mass-based expected contribution",
+    y = "Estimated genotype frequency",
+    colour = "Genotype"
+  ) +
+  theme_classic(
+    base_size = 9
+  ) +
+  annotate(
+    "text",
+    x = 0.05,
+    y = 0.90,
+    label = model_equation(m_mass),
+    hjust = 0,
+    size = 3
+  )
+
+p_final <- (
+  p_exp +
+    p_mass +
+    plot_layout(
+      guides = "collect"
+    ) +
+    plot_annotation(
+      tag_levels = "A"
+    )
+) &
+  theme(
+    legend.position = "bottom",
+    plot.tag = element_text(
+      face = "bold",
+      size = 11
+    ),
+    plot.tag.position = c(
+      0.07,
+      1
+    )
+  )
+
+p_final
+```
+
+<img src="effects_on_est_freqs_files/figure-gfm/figure-1.svg" alt="" width="100%" />
 
 ## Session information
 
